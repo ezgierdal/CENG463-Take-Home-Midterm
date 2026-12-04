@@ -1,0 +1,10 @@
+\begin{tabular}{lllll}
+\toprule
+model family & preprocessor kind & imputation & scaling & categorical encoding \\
+\midrule
+Logistic Regression & linear & yes & yes & one-hot \\
+k-Nearest Neighbors & linear & yes & yes & one-hot \\
+Gaussian Naive Bayes & linear & yes & yes (optional) & one-hot \\
+Decision Tree / RF / AdaBoost / GB & tree & yes & no & one-hot \\
+\bottomrule
+\end{tabular}

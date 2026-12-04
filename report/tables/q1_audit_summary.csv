@@ -1,0 +1,11 @@
+quantity,value
+rows,41188
+input columns (excl. target),20
+numeric features used,9
+categorical features used,10
+excluded features,duration (post-outcome)
+positive class rate (y=yes) [%],11.27
+exact duplicate rows (all columns),12
+duplicate rows when `duration` is ignored,1784
+rows sharing all features but with different labels,542
+"rows with >= 1 missing value (after code mapping, excl. pdays)",10700

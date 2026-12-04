@@ -1,0 +1,5 @@
+partition,n_rows,n_positive,share_of_total_%,positive_rate_%
+train,12000,1352,60.0,11.267
+validation,4000,451,20.0,11.275
+test,4000,450,20.0,11.25
+total,20000,2253,100.0,11.265

@@ -1,0 +1,5 @@
+column,level,n_train,n_validation,n_test
+default,yes,0,0,1
+education,illiterate,5,1,5
+month,dec,60,21,10
+poutcome,success,407,131,147

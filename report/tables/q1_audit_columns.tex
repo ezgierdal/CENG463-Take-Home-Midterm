@@ -1,0 +1,27 @@
+\begin{tabular}{lllrlrrlrrrrrl}
+\toprule
+column & role & dtype & n\_unique & missing\_code & n\_missing & pct\_missing & top\_value & top\_share & rarest\_level\_count & n\_outliers\_iqr & min & max & flags \\
+\midrule
+age & numeric & int64 & 78 & - & 0 & 0.00 & 31 & 4.73 & -- & 469.00 & 17.00 & 98.00 &  \\
+job & categorical & object & 12 & 'unknown' & 330 & 0.80 & admin. & 25.30 & 875.00 & -- & -- & -- &  \\
+marital & categorical & object & 4 & 'unknown' & 80 & 0.19 & married & 60.52 & 4612.00 & -- & -- & -- &  \\
+education & categorical & object & 8 & 'unknown' & 1731 & 4.20 & university.degree & 29.54 & 18.00 & -- & -- & -- & rare level (<30 rows) \\
+default & categorical & object & 3 & 'unknown' & 8597 & 20.87 & no & 79.12 & 3.00 & -- & -- & -- & rare level (<30 rows) \\
+housing & categorical & object & 3 & 'unknown' & 990 & 2.40 & yes & 52.38 & 18622.00 & -- & -- & -- &  \\
+loan & categorical & object & 3 & 'unknown' & 990 & 2.40 & no & 82.43 & 6248.00 & -- & -- & -- &  \\
+contact & categorical & object & 2 & - & 0 & 0.00 & cellular & 63.47 & 15044.00 & -- & -- & -- &  \\
+month & categorical & object & 10 & - & 0 & 0.00 & may & 33.43 & 182.00 & -- & -- & -- &  \\
+day\_of\_week & categorical & object & 5 & - & 0 & 0.00 & thu & 20.94 & 7827.00 & -- & -- & -- &  \\
+duration & excluded (post-outcome) & int64 & 1544 & - & 0 & 0.00 & 90 & 0.41 & -- & 2963.00 & 0.00 & 4918.00 & known only after the call -> leakage \\
+campaign & numeric & int64 & 42 & - & 0 & 0.00 & 1 & 42.83 & -- & 2406.00 & 1.00 & 56.00 &  \\
+pdays & numeric & int64 & 27 & 999 & 39673 & 96.32 & 999 & 96.32 & -- & 82.00 & 0.00 & 27.00 & mostly missing; near-constant; sentinel 999 -> NaN + missing indicator \\
+previous & numeric & int64 & 8 & - & 0 & 0.00 & 0 & 86.34 & -- & 5625.00 & 0.00 & 7.00 &  \\
+poutcome & categorical & object & 3 & - & 0 & 0.00 & nonexistent & 86.34 & 1373.00 & -- & -- & -- &  \\
+emp.var.rate & numeric & float64 & 10 & - & 0 & 0.00 & 1.4 & 39.41 & -- & 0.00 & -3.40 & 1.40 & macro-economic, time-dependent \\
+cons.price.idx & numeric & float64 & 26 & - & 0 & 0.00 & 93.994 & 18.85 & -- & 0.00 & 92.20 & 94.77 & macro-economic, time-dependent \\
+cons.conf.idx & numeric & float64 & 26 & - & 0 & 0.00 & -36.4 & 18.85 & -- & 447.00 & -50.80 & -26.90 & macro-economic, time-dependent \\
+euribor3m & numeric & float64 & 316 & - & 0 & 0.00 & 4.857 & 6.96 & -- & 0.00 & 0.63 & 5.04 & macro-economic, time-dependent \\
+nr.employed & numeric & float64 & 11 & - & 0 & 0.00 & 5228.1 & 39.41 & -- & 0.00 & 4963.60 & 5228.10 & macro-economic, time-dependent \\
+y & target & object & 2 & - & 0 & 0.00 & no & 88.73 & -- & -- & -- & -- &  \\
+\bottomrule
+\end{tabular}

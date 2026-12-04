@@ -1,0 +1,4 @@
+partition,chronological_positive_rate_%,stratified_positive_rate_%,chronological_mean_euribor3m
+train,4.916666666666666,11.266666666666666,4.904369750000001
+validation,11.325000000000001,11.275,2.3615735
+test,30.25,11.25,1.029152

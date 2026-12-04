@@ -1,0 +1,22 @@
+column,role,missing_code,missing_%,top_level_%,IQR_outliers,flags
+age,numeric,-,0.0,4.73,469.0,
+job,categorical,'unknown',0.8,25.3,,
+marital,categorical,'unknown',0.19,60.52,,
+education,categorical,'unknown',4.2,29.54,,rare level (<30 rows)
+default,categorical,'unknown',20.87,79.12,,rare level (<30 rows)
+housing,categorical,'unknown',2.4,52.38,,
+loan,categorical,'unknown',2.4,82.43,,
+contact,categorical,-,0.0,63.47,,
+month,categorical,-,0.0,33.43,,
+day_of_week,categorical,-,0.0,20.94,,
+duration,excluded (post-outcome),-,0.0,0.41,2963.0,known only after the call -> leakage
+campaign,numeric,-,0.0,42.83,2406.0,
+pdays,numeric,999,96.32,96.32,82.0,mostly missing; near-constant; sentinel 999 -> NaN + missing indicator
+previous,numeric,-,0.0,86.34,5625.0,
+poutcome,categorical,-,0.0,86.34,,
+emp.var.rate,numeric,-,0.0,39.41,0.0,"macro-economic, time-dependent"
+cons.price.idx,numeric,-,0.0,18.85,0.0,"macro-economic, time-dependent"
+cons.conf.idx,numeric,-,0.0,18.85,447.0,"macro-economic, time-dependent"
+euribor3m,numeric,-,0.0,6.96,0.0,"macro-economic, time-dependent"
+nr.employed,numeric,-,0.0,39.41,0.0,"macro-economic, time-dependent"
+y,target,-,0.0,88.73,,
