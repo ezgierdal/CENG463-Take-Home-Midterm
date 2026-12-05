@@ -1,0 +1,23 @@
+{
+  "selection_metric": "macro_f1",
+  "nb_variant": "Gaussian NB",
+  "best_params": {
+    "Dummy (majority)": {},
+    "Logistic Regression": {
+      "C": 10,
+      "class_weight": "balanced"
+    },
+    "Gaussian NB": {
+      "var_smoothing": 0.001
+    },
+    "Bernoulli NB": {
+      "alpha": 1.0,
+      "n_bins": 10
+    },
+    "k-NN": {
+      "n_neighbors": 15,
+      "p": 2,
+      "weights": "distance"
+    }
+  }
+}

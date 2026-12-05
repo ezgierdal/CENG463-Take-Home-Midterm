@@ -1,0 +1,21 @@
+row_id,error,p_yes,age,job,education,contact,month,campaign,pdays,previous,poutcome,euribor3m
+7544,FN (missed yes),5.0365793343973e-22,56,blue-collar,basic.4y,telephone,may,15,,0,nonexistent,4.864
+5550,FN (missed yes),4.842960146495272e-18,33,blue-collar,basic.9y,telephone,may,11,,0,nonexistent,4.857
+4522,FN (missed yes),7.687118247762372e-14,27,blue-collar,basic.6y,telephone,may,2,,0,nonexistent,4.856
+11931,FN (missed yes),2.996855254072603e-13,45,blue-collar,basic.9y,telephone,jun,3,,0,nonexistent,4.959
+8826,FN (missed yes),5.391155907154411e-13,49,blue-collar,basic.9y,telephone,jun,2,,0,nonexistent,4.866
+1442,FN (missed yes),9.179377571840488e-13,51,blue-collar,basic.9y,telephone,may,2,,0,nonexistent,4.855
+10676,FN (missed yes),1.5159508662844104e-12,33,services,high.school,telephone,jun,3,,0,nonexistent,4.961
+12139,FN (missed yes),1.6751557480759586e-12,25,services,high.school,telephone,jul,9,,0,nonexistent,4.955
+17460,FN (missed yes),1.7067505897348212e-12,51,services,high.school,telephone,jul,3,,0,nonexistent,4.962
+7437,FN (missed yes),2.482179045272176e-12,43,blue-collar,basic.4y,telephone,may,2,,0,nonexistent,4.864
+7632,FP (false alarm),1.0,33,technician,professional.course,telephone,may,2,,0,nonexistent,4.864
+11679,FP (false alarm),1.0,33,services,high.school,telephone,jun,21,,0,nonexistent,4.959
+14445,FP (false alarm),1.0,55,blue-collar,illiterate,cellular,jul,3,,0,nonexistent,4.961
+17421,FP (false alarm),1.0,55,,,cellular,jul,1,,0,nonexistent,4.962
+20604,FP (false alarm),1.0,29,technician,high.school,cellular,aug,1,,0,nonexistent,4.965
+25703,FP (false alarm),1.0,32,services,high.school,cellular,nov,1,5.0,1,success,4.12
+26549,FP (false alarm),1.0,58,blue-collar,basic.9y,cellular,nov,1,6.0,1,success,4.076
+26551,FP (false alarm),1.0,50,unemployed,basic.9y,cellular,nov,1,,0,nonexistent,4.076
+27684,FP (false alarm),1.0,48,admin.,high.school,telephone,dec,1,,0,nonexistent,3.563
+27687,FP (false alarm),1.0,36,blue-collar,high.school,cellular,dec,1,,0,nonexistent,3.329

@@ -1,0 +1,6 @@
+model,search space
+Dummy (majority),-
+Logistic Regression,"C in {0.001, 0.01, 0.1, 1, 10, 100}; class_weight in {None, balanced}"
+Gaussian NB,"var_smoothing in {1e-09, 1e-08, 1e-07, 1e-06, 1e-05, 0.0001, 0.001, 0.01, 0.1, 1}"
+Bernoulli NB,"n_bins in {3, 5, 10}; alpha in {0.01, 0.1, 0.5, 1, 2, 5}"
+k-NN,"n_neighbors in {5, 15, 31, 51, 101}; weights in {uniform, distance}; p in {1, 2}"

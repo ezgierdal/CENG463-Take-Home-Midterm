@@ -1,0 +1,21 @@
+row_id,error,p_yes,age,job,marital,education,default,housing,loan,contact,month,day_of_week,campaign,pdays,previous,poutcome,euribor3m,nr.employed
+7544,FN (missed yes),5.0365793343973e-22,56,blue-collar,married,basic.4y,,no,no,telephone,may,fri,15,,0,nonexistent,4.864,5191.0
+5550,FN (missed yes),4.842960146495272e-18,33,blue-collar,single,basic.9y,,no,yes,telephone,may,mon,11,,0,nonexistent,4.857,5191.0
+4522,FN (missed yes),7.687118247762372e-14,27,blue-collar,married,basic.6y,,,,telephone,may,tue,2,,0,nonexistent,4.856,5191.0
+11931,FN (missed yes),2.996855254072603e-13,45,blue-collar,married,basic.9y,,no,no,telephone,jun,fri,3,,0,nonexistent,4.959,5228.1
+8826,FN (missed yes),5.391155907154411e-13,49,blue-collar,married,basic.9y,,no,no,telephone,jun,thu,2,,0,nonexistent,4.866,5228.1
+1442,FN (missed yes),9.179377571840488e-13,51,blue-collar,married,basic.9y,,yes,no,telephone,may,thu,2,,0,nonexistent,4.855,5191.0
+10676,FN (missed yes),1.5159508662844104e-12,33,services,married,high.school,,yes,no,telephone,jun,tue,3,,0,nonexistent,4.961,5228.1
+12139,FN (missed yes),1.6751557480759586e-12,25,services,married,high.school,no,yes,no,telephone,jul,tue,9,,0,nonexistent,4.955,5228.1
+17460,FN (missed yes),1.7067505897348212e-12,51,services,married,high.school,,yes,no,telephone,jul,mon,3,,0,nonexistent,4.962,5228.1
+7437,FN (missed yes),2.482179045272176e-12,43,blue-collar,divorced,basic.4y,,yes,no,telephone,may,fri,2,,0,nonexistent,4.864,5191.0
+7632,FP (false alarm),1.0,33,technician,,professional.course,,no,no,telephone,may,fri,2,,0,nonexistent,4.864,5191.0
+11679,FP (false alarm),1.0,33,services,,high.school,no,no,no,telephone,jun,fri,21,,0,nonexistent,4.959,5228.1
+14445,FP (false alarm),1.0,55,blue-collar,married,illiterate,no,yes,no,cellular,jul,tue,3,,0,nonexistent,4.961,5228.1
+17421,FP (false alarm),1.0,55,,,,,yes,no,cellular,jul,mon,1,,0,nonexistent,4.962,5228.1
+20604,FP (false alarm),1.0,29,technician,,high.school,no,yes,no,cellular,aug,wed,1,,0,nonexistent,4.965,5228.1
+25703,FP (false alarm),1.0,32,services,married,high.school,no,yes,no,cellular,nov,wed,1,5.0,1,success,4.12,5195.8
+26549,FP (false alarm),1.0,58,blue-collar,married,basic.9y,,yes,no,cellular,nov,thu,1,6.0,1,success,4.076,5195.8
+26551,FP (false alarm),1.0,50,unemployed,,basic.9y,no,yes,yes,cellular,nov,thu,1,,0,nonexistent,4.076,5195.8
+27684,FP (false alarm),1.0,48,admin.,married,high.school,no,yes,yes,telephone,dec,fri,1,,0,nonexistent,3.563,5176.3
+27687,FP (false alarm),1.0,36,blue-collar,married,high.school,no,yes,no,cellular,dec,thu,1,,0,nonexistent,3.329,5176.3

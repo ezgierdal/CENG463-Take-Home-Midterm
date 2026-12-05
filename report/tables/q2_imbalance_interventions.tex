@@ -1,0 +1,10 @@
+\begin{tabular}{lllrrrrrr}
+\toprule
+exp & configuration & cv\_macro\_f1 & val\_accuracy & val\_macro\_f1 & val\_precision\_yes & val\_recall\_yes & val\_f1\_yes & val\_recall\_no \\
+\midrule
+I1 & LR, class\_weight=None & 0.6586 $\pm$ 0.0167 & 0.8988 & 0.6485 & 0.6322 & 0.2439 & 0.3520 & 0.9820 \\
+I1 & LR, class\_weight='balanced' & 0.6738 $\pm$ 0.0069 & 0.8215 & 0.6671 & 0.3406 & 0.6231 & 0.4404 & 0.8467 \\
+I2 & k-NN, no resampling & 0.6516 $\pm$ 0.0148 & 0.8942 & 0.6569 & 0.5631 & 0.2772 & 0.3715 & 0.9727 \\
+I2 & k-NN, RandomOverSampler (train only) & 0.5815 $\pm$ 0.0070 & 0.7170 & 0.5794 & 0.2300 & 0.6430 & 0.3388 & 0.7264 \\
+\bottomrule
+\end{tabular}
