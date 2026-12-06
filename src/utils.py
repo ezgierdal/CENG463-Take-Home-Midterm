@@ -28,6 +28,21 @@ def quiet_warnings() -> None:
     # KBinsDiscretizer drops bins of (near) zero width on discrete features; expected here
     warnings.filterwarnings("ignore", message="Bins whose width are too small",
                             category=UserWarning)
+    # joblib/loky: idle worker processes timing out between jobs; results are unaffected
+    warnings.filterwarnings("ignore", message="A worker stopped while some jobs were given to the executor",
+                            category=UserWarning)
+
+
+def sample_sd_cv_results(res: pd.DataFrame) -> pd.DataFrame:
+    """GridSearchCV reports the population SD (ddof=0) of the fold scores; replace every std_test_* /
+    std_train_* column by the sample SD (ddof=1) so that all tables of the study use the same definition."""
+    res = res.copy()
+    for col in [c for c in res.columns if c.startswith(("std_test_", "std_train_"))]:
+        kind, metric = col.split("_", 2)[1], col.split("_", 2)[2]
+        splits = [c for c in res.columns if c.startswith("split") and c.endswith(f"_{kind}_{metric}")]
+        if len(splits) > 1:
+            res[col] = res[splits].std(axis=1, ddof=1)
+    return res
 
 
 def save_table(df: pd.DataFrame, name: str, index: bool = False,
@@ -41,8 +56,9 @@ def save_table(df: pd.DataFrame, name: str, index: bool = False,
 
 
 def save_fig(fig, name: str) -> None:
-    fig.savefig(FIGURES / f"{name}.pdf", bbox_inches="tight")
-    fig.savefig(FIGURES / f"{name}.png", bbox_inches="tight", dpi=150)
+    # no creation timestamp in the files, so that re-running a notebook reproduces them byte for byte
+    fig.savefig(FIGURES / f"{name}.pdf", bbox_inches="tight", metadata={"CreationDate": None})
+    fig.savefig(FIGURES / f"{name}.png", bbox_inches="tight", dpi=150, metadata={"Software": None})
 
 
 def environment_info() -> pd.DataFrame:

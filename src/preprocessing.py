@@ -12,7 +12,9 @@ from .data import BANK_NUMERIC, BANK_CATEGORICAL
 
 
 def numeric_block(scale: bool = True) -> Pipeline:
-    steps = [("impute", SimpleImputer(strategy="median", add_indicator=True))]
+    # keep_empty_features: a column that is entirely missing in some training fold (e.g. `pdays` in the
+    # earliest period of the file) is kept as a constant instead of being dropped silently
+    steps = [("impute", SimpleImputer(strategy="median", add_indicator=True, keep_empty_features=True))]
     if scale:
         steps.append(("scale", StandardScaler()))
     return Pipeline(steps)
@@ -62,7 +64,7 @@ def build_binary_preprocessor(n_bins: int = 5, numeric=BANK_NUMERIC,
                   binning cannot merge it away
     categorical : constant 'missing' level -> one-hot
     """
-    num = Pipeline([("impute", SimpleImputer(strategy="median")),
+    num = Pipeline([("impute", SimpleImputer(strategy="median", keep_empty_features=True)),
                     ("bin", KBinsDiscretizer(n_bins=n_bins, encode="onehot-dense", strategy="quantile",
                                              quantile_method="averaged_inverted_cdf", subsample=None))])
     miss = [c for c in numeric if c == "pdays"]

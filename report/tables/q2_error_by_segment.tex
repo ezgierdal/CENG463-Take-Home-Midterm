@@ -1,39 +1,39 @@
-\begin{tabular}{llrrrr}
+\begin{tabular}{llrrrrrr}
 \toprule
-segment & level & n & positive\_rate\_\% & missed\_yes\_\% & false\_alarm\_\% \\
+segment & level & n & positive\_rate\_\% & primary\_missed\_yes\_\% & primary\_false\_alarm\_\% & secondary\_missed\_yes\_\% & secondary\_false\_alarm\_\% \\
 \midrule
-poutcome & failure & 405 & 11.1 & 33.3 & 34.2 \\
-poutcome & nonexistent & 3464 & 9.2 & 75.6 & 4.4 \\
-poutcome & success & 131 & 65.6 & 0.0 & 100.0 \\
-contact & cellular & 2503 & 14.7 & 51.5 & 12.0 \\
-contact & telephone & 1497 & 5.6 & 81.0 & 3.4 \\
-month & apr & 251 & 22.3 & 62.5 & 30.8 \\
-month & aug & 582 & 8.9 & 61.5 & 5.5 \\
-month & dec & 21 & 42.9 & 0.0 & 100.0 \\
-month & jul & 692 & 9.4 & 72.3 & 3.2 \\
-month & jun & 489 & 10.8 & 79.2 & 1.8 \\
-month & mar & 51 & 51.0 & 0.0 & 100.0 \\
-month & may & 1359 & 7.0 & 82.1 & 3.6 \\
-month & nov & 409 & 9.3 & 60.5 & 4.3 \\
-month & oct & 91 & 35.2 & 0.0 & 100.0 \\
-month & sep & 55 & 45.5 & 0.0 & 100.0 \\
-contacted\_before (pdays known) & no & 3857 & 9.4 & 71.0 & 7.2 \\
-contacted\_before (pdays known) & yes & 143 & 62.2 & 0.0 & 100.0 \\
-age\_band & (16, 25] & 164 & 25.0 & 43.9 & 25.2 \\
-age\_band & (25, 35] & 1515 & 11.9 & 58.6 & 8.1 \\
-age\_band & (35, 45] & 1208 & 8.3 & 68.0 & 5.3 \\
-age\_band & (45, 55] & 759 & 9.0 & 69.1 & 6.2 \\
-age\_band & (55, 65] & 299 & 12.0 & 38.9 & 14.1 \\
-age\_band & (65, 100] & 55 & 45.5 & 16.0 & 90.0 \\
-campaign\_band & (0, 1] & 1715 & 12.5 & 57.2 & 11.4 \\
-campaign\_band & (1, 2] & 1033 & 11.9 & 54.5 & 8.1 \\
-campaign\_band & (2, 3] & 545 & 10.8 & 47.5 & 7.0 \\
-campaign\_band & (3, 5] & 393 & 8.7 & 67.6 & 4.2 \\
-campaign\_band & (5, 10] & 236 & 7.6 & 77.8 & 4.1 \\
-campaign\_band & (10, 100] & 78 & 2.6 & 100.0 & 2.6 \\
-euribor3m\_band & (0, 1] & 396 & 42.2 & 15.0 & 72.1 \\
-euribor3m\_band & (1, 2] & 911 & 16.4 & 67.1 & 15.2 \\
-euribor3m\_band & (2, 4] & 3 & 0.0 & -- & 66.7 \\
-euribor3m\_band & (4, 6] & 2690 & 5.0 & 97.8 & 0.9 \\
+poutcome & failure & 405 & 11.1 & 26.7 & 39.4 & 26.7 & 31.7 \\
+poutcome & nonexistent & 3464 & 9.2 & 62.2 & 6.7 & 49.4 & 12.2 \\
+poutcome & success & 131 & 65.6 & 0.0 & 97.8 & 0.0 & 100.0 \\
+contact & cellular & 2503 & 14.7 & 39.2 & 15.8 & 29.4 & 22.4 \\
+contact & telephone & 1497 & 5.6 & 79.8 & 4.2 & 73.8 & 4.6 \\
+month & apr & 251 & 22.3 & 51.8 & 41.0 & 1.8 & 82.1 \\
+month & aug & 582 & 8.9 & 38.5 & 11.9 & 38.5 & 12.3 \\
+month & dec & 21 & 42.9 & 0.0 & 100.0 & 0.0 & 83.3 \\
+month & jul & 692 & 9.4 & 64.6 & 5.6 & 61.5 & 7.8 \\
+month & jun & 489 & 10.8 & 41.5 & 11.0 & 41.5 & 11.7 \\
+month & mar & 51 & 51.0 & 0.0 & 100.0 & 0.0 & 100.0 \\
+month & may & 1359 & 7.0 & 82.1 & 2.2 & 72.6 & 5.9 \\
+month & nov & 409 & 9.3 & 47.4 & 5.1 & 47.4 & 5.4 \\
+month & oct & 91 & 35.2 & 6.2 & 96.6 & 0.0 & 100.0 \\
+month & sep & 55 & 45.5 & 0.0 & 100.0 & 0.0 & 100.0 \\
+contacted\_before (pdays known) & no & 3857 & 9.4 & 58.3 & 9.8 & 47.0 & 14.0 \\
+contacted\_before (pdays known) & yes & 143 & 62.2 & 0.0 & 98.1 & 0.0 & 100.0 \\
+age\_band & (16, 25] & 164 & 25.0 & 31.7 & 22.8 & 14.6 & 24.4 \\
+age\_band & (25, 35] & 1515 & 11.9 & 49.2 & 11.2 & 41.4 & 15.1 \\
+age\_band & (35, 45] & 1208 & 8.3 & 61.0 & 8.0 & 50.0 & 13.0 \\
+age\_band & (45, 55] & 759 & 9.0 & 54.4 & 8.1 & 45.6 & 12.0 \\
+age\_band & (55, 65] & 299 & 12.0 & 30.6 & 17.1 & 22.2 & 21.3 \\
+age\_band & (65, 100] & 55 & 45.5 & 0.0 & 96.7 & 0.0 & 100.0 \\
+campaign\_band & (0, 1] & 1715 & 12.5 & 41.9 & 15.3 & 30.2 & 20.4 \\
+campaign\_band & (1, 2] & 1033 & 11.9 & 47.2 & 10.2 & 39.8 & 15.2 \\
+campaign\_band & (2, 3] & 545 & 10.8 & 45.8 & 8.2 & 39.0 & 10.1 \\
+campaign\_band & (3, 5] & 393 & 8.7 & 64.7 & 7.0 & 55.9 & 11.4 \\
+campaign\_band & (5, 10] & 236 & 7.6 & 66.7 & 3.7 & 66.7 & 4.1 \\
+campaign\_band & (10, 100] & 78 & 2.6 & 100.0 & 1.3 & 100.0 & 1.3 \\
+euribor3m\_band & (0, 1] & 396 & 42.2 & 0.0 & 100.0 & 0.0 & 100.0 \\
+euribor3m\_band & (1, 2] & 911 & 16.4 & 51.0 & 21.5 & 26.2 & 38.6 \\
+euribor3m\_band & (2, 4] & 3 & 0.0 & -- & 66.7 & -- & 0.0 \\
+euribor3m\_band & (4, 6] & 2690 & 5.0 & 100.0 & 0.1 & 97.0 & 0.8 \\
 \bottomrule
 \end{tabular}

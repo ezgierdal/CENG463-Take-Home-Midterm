@@ -2,13 +2,13 @@
 \toprule
 experiment & procedure & status & n\_rows & n\_features\_in & roc\_auc\_mean & roc\_auc\_std & pr\_auc\_mean & pr\_auc\_std & macro\_f1\_mean & macro\_f1\_std & seconds \\
 \midrule
-L1a (n=1000) & SelectKBest(k=20) on all rows, then CV & INVALID & 1000 & 20 & 0.7955 & 0.0334 & 0.4052 & 0.0762 & 0.5794 & 0.0358 & 0.0134 \\
-L1a (n=1000) & SelectKBest(k=20) inside CV pipeline & VALID & 1000 & 5000 & 0.3978 & 0.0747 & 0.1004 & 0.0160 & 0.4459 & 0.0275 & 0.0581 \\
-L1b (n=full train) & SelectKBest(k=20) on all rows, then CV & INVALID & 12000 & 20 & 0.6007 & 0.0120 & 0.1604 & 0.0119 & 0.4729 & 0.0081 & 0.0191 \\
-L1b (n=full train) & SelectKBest(k=20) inside CV pipeline & VALID & 12000 & 5000 & 0.4989 & 0.0290 & 0.1173 & 0.0114 & 0.4370 & 0.0106 & 0.6594 \\
-L2 & preprocessing fitted on train+val+test, then CV & INVALID & 12000 & 63 & 0.7903 & 0.0119 & 0.4572 & 0.0236 & 0.6733 & 0.0060 & 0.0788 \\
-L2 & preprocessing inside CV pipeline & VALID & 12000 & 19 & 0.7903 & 0.0119 & 0.4579 & 0.0241 & 0.6736 & 0.0057 & 0.1849 \\
-L3 & pipeline + post-outcome feature duration & INVALID & 12000 & 20 & 0.9384 & 0.0040 & 0.5990 & 0.0238 & 0.7550 & 0.0067 & 0.1792 \\
-L3 & pipeline without duration & VALID & 12000 & 19 & 0.7903 & 0.0119 & 0.4579 & 0.0241 & 0.6736 & 0.0057 & 0.1793 \\
+L1a (n=1000) & SelectKBest(k=20) on all rows, then CV & INVALID & 1000 & 20 & 0.7955 & 0.0334 & 0.4052 & 0.0762 & 0.5794 & 0.0358 & 0.0100 \\
+L1a (n=1000) & SelectKBest(k=20) inside CV pipeline & VALID & 1000 & 5000 & 0.3978 & 0.0747 & 0.1004 & 0.0160 & 0.4459 & 0.0275 & 0.0525 \\
+L1b (n=full train) & SelectKBest(k=20) on all rows, then CV & INVALID & 12000 & 20 & 0.6007 & 0.0120 & 0.1604 & 0.0119 & 0.4729 & 0.0081 & 0.0172 \\
+L1b (n=full train) & SelectKBest(k=20) inside CV pipeline & VALID & 12000 & 5000 & 0.4989 & 0.0290 & 0.1173 & 0.0114 & 0.4370 & 0.0106 & 0.4598 \\
+L2 & preprocessing fitted on train+val+test, then CV & INVALID & 12000 & 63 & 0.7903 & 0.0119 & 0.4572 & 0.0236 & 0.6733 & 0.0060 & 0.0728 \\
+L2 & preprocessing inside CV pipeline & VALID & 12000 & 19 & 0.7903 & 0.0119 & 0.4579 & 0.0241 & 0.6736 & 0.0057 & 0.1791 \\
+L3 & pipeline + post-outcome feature duration & INVALID & 12000 & 20 & 0.9384 & 0.0040 & 0.5990 & 0.0238 & 0.7550 & 0.0067 & 0.1779 \\
+L3 & pipeline without duration & VALID & 12000 & 19 & 0.7903 & 0.0119 & 0.4579 & 0.0241 & 0.6736 & 0.0057 & 0.1763 \\
 \bottomrule
 \end{tabular}

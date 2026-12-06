@@ -1,10 +1,10 @@
-feature (median),FN (missed yes),FP (false alarm),correct
-age,36.0,37.0,38.0
-campaign,2.0,1.0,2.0
-previous,0.0,1.0,0.0
-emp.var.rate,-0.1,-1.8,1.1
-cons.conf.idx,-42.0,-40.0,-41.8
-euribor3m,4.021,0.908,4.857
-nr.employed,5191.0,5076.2,5195.8
-never_contacted_% (pdays missing),100.0,82.29508196721311,97.41128563118092
-n_examples,257.0,305.0,3438.0
+feature (median),primary: FN (missed yes),primary: FP (false alarm),primary: correct,secondary: FN (missed yes),secondary: FP (false alarm),secondary: correct
+age,36.0,37.0,38.0,36.0,38.0,38.0
+campaign,2.0,1.0,2.0,2.0,1.0,2.0
+previous,0.0,0.0,0.0,0.0,0.0,0.0
+emp.var.rate,1.1,-1.8,1.1,1.1,-1.8,1.1
+cons.conf.idx,-42.7,-40.0,-41.8,-42.0,-40.8,-41.8
+euribor3m,4.857,0.896,4.858,4.864,1.26,4.858
+nr.employed,5191.0,5076.2,5195.8,5195.8,5076.2,5195.8
+never_contacted_% (pdays missing),100.0,86.64987405541562,97.34669811320755,100.0,90.07352941176471,97.2915398660986
+n_examples,211.0,397.0,3392.0,170.0,544.0,3286.0

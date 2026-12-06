@@ -1,0 +1,3 @@
+class,n,both_correct,only_primary_wrong,only_secondary_wrong,both_wrong
+true yes,451,240,41,0,170
+true no,3549,2975,30,177,367

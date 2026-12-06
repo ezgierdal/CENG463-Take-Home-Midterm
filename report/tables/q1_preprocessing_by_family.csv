@@ -1,5 +1,6 @@
-model family,preprocessor kind,imputation,scaling,categorical encoding
-Logistic Regression,linear,yes,yes,one-hot
-k-Nearest Neighbors,linear,yes,yes,one-hot
-Gaussian Naive Bayes,linear,yes,yes (optional),one-hot
-Decision Tree / RF / AdaBoost / GB,tree,yes,no,one-hot
+model family,preprocessor kind,imputation,numeric transformation,categorical encoding
+Logistic Regression,linear,yes,standardise,one-hot
+k-Nearest Neighbors,linear,yes,standardise,one-hot
+Gaussian Naive Bayes,linear,yes,standardise (optional),one-hot
+Bernoulli Naive Bayes,binary,yes,quantile bins -> one-hot,one-hot
+Decision Tree / RF / AdaBoost / GB,tree,yes,none,one-hot

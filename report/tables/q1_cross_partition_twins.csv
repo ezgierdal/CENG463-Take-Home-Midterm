@@ -1,0 +1,5 @@
+pair,rows,of,share_%
+within train (duplicated feature vectors),202,12000,1.6833333333333333
+validation rows with an identical train row,115,4000,2.875
+test rows with an identical train row,107,4000,2.675
+test rows with an identical validation row,39,4000,0.975

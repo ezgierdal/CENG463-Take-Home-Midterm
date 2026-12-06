@@ -1,1 +1,1 @@
-Gaussian NB
+Bernoulli NB

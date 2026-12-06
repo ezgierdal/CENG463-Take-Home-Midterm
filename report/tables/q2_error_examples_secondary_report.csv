@@ -1,0 +1,21 @@
+row_id,error,log10_odds_yes,age,job,education,contact,month,campaign,pdays,previous,poutcome,euribor3m
+35969,FN (missed yes),-0.1271681450161357,42,technician,professional.course,cellular,may,1,,0,nonexistent,1.264
+26634,FN (missed yes),-0.3251500886722944,29,admin.,university.degree,cellular,nov,1,,0,nonexistent,4.076
+3677,FN (missed yes),-0.5126013957148056,26,admin.,high.school,telephone,may,2,,0,nonexistent,4.859
+22014,FN (missed yes),-0.40729532346466557,48,blue-collar,basic.9y,cellular,aug,2,,0,nonexistent,4.964
+15345,FN (missed yes),-0.31589465438428505,57,blue-collar,high.school,cellular,jul,1,,0,nonexistent,4.957
+35892,FN (missed yes),-0.15155532887589387,30,admin.,university.degree,cellular,may,4,,0,nonexistent,1.259
+24930,FN (missed yes),-0.43142199098392736,30,unemployed,high.school,cellular,nov,1,,0,nonexistent,4.153
+4522,FN (missed yes),-0.5204970096138022,27,blue-collar,basic.6y,telephone,may,2,,0,nonexistent,4.856
+8246,FN (missed yes),-0.5943356446143663,48,management,university.degree,telephone,jun,7,,0,nonexistent,4.864
+32134,FN (missed yes),-0.1951502310266873,45,technician,university.degree,cellular,may,1,,0,nonexistent,1.313
+38891,FP (false alarm),0.8348039064526303,63,retired,basic.4y,cellular,nov,3,,0,nonexistent,0.715
+33457,FP (false alarm),0.03729982615627329,49,entrepreneur,university.degree,cellular,may,2,,0,nonexistent,1.291
+31412,FP (false alarm),0.013112481790697504,32,technician,professional.course,cellular,may,2,,0,nonexistent,1.334
+37732,FP (false alarm),0.43123904525852,64,retired,,cellular,aug,1,,1,failure,0.849
+39326,FP (false alarm),1.741981053617668,38,student,,cellular,mar,1,11.0,1,success,0.639
+28935,FP (false alarm),0.0897450409351329,32,management,university.degree,cellular,apr,1,,1,failure,1.405
+36141,FP (false alarm),0.05635208359553117,24,admin.,university.degree,cellular,may,2,,0,nonexistent,1.27
+36502,FP (false alarm),0.6064688693743583,30,blue-collar,high.school,cellular,jun,2,,0,nonexistent,1.26
+37003,FP (false alarm),0.5432966627281144,46,admin.,university.degree,cellular,jul,5,,0,nonexistent,1.048
+40456,FP (false alarm),1.5096012283796756,37,management,university.degree,telephone,aug,2,6.0,1,success,0.904

@@ -1,6 +1,6 @@
 {
   "selection_metric": "macro_f1",
-  "nb_variant": "Gaussian NB",
+  "nb_variant": "Bernoulli NB",
   "best_params": {
     "Dummy (majority)": {},
     "Logistic Regression": {
@@ -11,8 +11,8 @@
       "var_smoothing": 0.001
     },
     "Bernoulli NB": {
-      "alpha": 1.0,
-      "n_bins": 10
+      "alpha": 20.0,
+      "n_bins": 500
     },
     "k-NN": {
       "n_neighbors": 15,

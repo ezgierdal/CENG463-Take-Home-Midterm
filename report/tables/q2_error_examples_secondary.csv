@@ -1,0 +1,41 @@
+sample,row_id,error,p_yes,log10_odds_yes,age,job,marital,education,default,housing,loan,contact,month,day_of_week,campaign,pdays,previous,poutcome,euribor3m,nr.employed
+random,35969,FN (missed yes),0.4273147323138553,-0.1271681450161357,42,technician,married,professional.course,no,no,no,cellular,may,mon,1,,0,nonexistent,1.264,5099.1
+random,26634,FN (missed yes),0.3211077373490266,-0.3251500886722944,29,admin.,single,university.degree,no,yes,yes,cellular,nov,thu,1,,0,nonexistent,4.076,5195.8
+random,3677,FN (missed yes),0.23499676177539777,-0.5126013957148056,26,admin.,single,high.school,no,no,no,telephone,may,fri,2,,0,nonexistent,4.859,5191.0
+random,22014,FN (missed yes),0.2813384480685477,-0.40729532346466557,48,blue-collar,married,basic.9y,,no,no,cellular,aug,wed,2,,0,nonexistent,4.964,5228.1
+random,15345,FN (missed yes),0.32577117860001825,-0.31589465438428505,57,blue-collar,married,high.school,,yes,no,cellular,jul,fri,1,,0,nonexistent,4.957,5228.1
+random,35892,FN (missed yes),0.4136324482515079,-0.15155532887589387,30,admin.,married,university.degree,no,yes,yes,cellular,may,fri,4,,0,nonexistent,1.259,5099.1
+random,24930,FN (missed yes),0.27024382879168424,-0.43142199098392736,30,unemployed,married,high.school,no,yes,yes,cellular,nov,tue,1,,0,nonexistent,4.153,5195.8
+random,4522,FN (missed yes),0.23174418542913916,-0.5204970096138022,27,blue-collar,married,basic.6y,,,,telephone,may,tue,2,,0,nonexistent,4.856,5191.0
+random,8246,FN (missed yes),0.20286094447432923,-0.5943356446143663,48,management,married,university.degree,no,yes,yes,telephone,jun,tue,7,,0,nonexistent,4.864,5228.1
+random,32134,FN (missed yes),0.389515317426976,-0.1951502310266873,45,technician,divorced,university.degree,,no,no,cellular,may,fri,1,,0,nonexistent,1.313,5099.1
+most confident,5550,FN (missed yes),0.09058375463737131,-1.0017123900183162,33,blue-collar,single,basic.9y,,no,yes,telephone,may,mon,11,,0,nonexistent,4.857,5191.0
+most confident,24705,FN (missed yes),0.11046595326895407,-0.9059341306040449,52,services,divorced,high.school,,yes,yes,cellular,nov,mon,2,,1,failure,4.191,5195.8
+most confident,7544,FN (missed yes),0.12015863361451186,-0.8646493956908938,56,blue-collar,married,basic.4y,,no,no,telephone,may,fri,15,,0,nonexistent,4.864,5191.0
+most confident,7009,FN (missed yes),0.14525722920021855,-0.7696976806473148,37,unemployed,married,professional.course,,no,no,telephone,may,thu,1,,0,nonexistent,4.86,5191.0
+most confident,17460,FN (missed yes),0.1631671598893411,-0.710005960811581,51,services,married,high.school,,yes,no,telephone,jul,mon,3,,0,nonexistent,4.962,5228.1
+most confident,681,FN (missed yes),0.1645114016823896,-0.7057445248847529,45,housemaid,married,professional.course,,yes,no,telephone,may,tue,2,,0,nonexistent,4.857,5191.0
+most confident,1442,FN (missed yes),0.1650235510564832,-0.7041282978585084,51,blue-collar,married,basic.9y,,yes,no,telephone,may,thu,2,,0,nonexistent,4.855,5191.0
+most confident,7437,FN (missed yes),0.16779101611828262,-0.6954636957072444,43,blue-collar,divorced,basic.4y,,yes,no,telephone,may,fri,2,,0,nonexistent,4.864,5191.0
+most confident,9028,FN (missed yes),0.17332609123747533,-0.6784702876316981,34,blue-collar,divorced,professional.course,no,no,no,telephone,jun,thu,4,,0,nonexistent,4.866,5228.1
+most confident,3381,FN (missed yes),0.17464158985937014,-0.6744949046250703,53,technician,married,professional.course,,yes,no,telephone,may,thu,2,,0,nonexistent,4.86,5191.0
+random,38891,FP (false alarm),0.8723843441792278,0.8348039064526303,63,retired,married,basic.4y,no,yes,no,cellular,nov,tue,3,,0,nonexistent,0.715,5017.5
+random,33457,FP (false alarm),0.5214583170972997,0.03729982615627329,49,entrepreneur,married,university.degree,no,no,no,cellular,may,tue,2,,0,nonexistent,1.291,5099.1
+random,31412,FP (false alarm),0.507547577924378,0.013112481790697504,32,technician,single,professional.course,no,yes,no,cellular,may,wed,2,,0,nonexistent,1.334,5099.1
+random,37732,FP (false alarm),0.7296730879451783,0.43123904525852,64,retired,married,,no,yes,yes,cellular,aug,fri,1,,1,failure,0.849,5076.2
+random,39326,FP (false alarm),0.9822080948189575,1.741981053617668,38,student,single,,no,yes,no,cellular,mar,mon,1,11.0,1,success,0.639,5008.7
+random,28935,FP (false alarm),0.5514783412015124,0.0897450409351329,32,management,single,university.degree,no,no,no,cellular,apr,fri,1,,1,failure,1.405,5099.1
+random,36141,FP (false alarm),0.5323934303775858,0.05635208359553117,24,admin.,single,university.degree,no,yes,no,cellular,may,wed,2,,0,nonexistent,1.27,5099.1
+random,36502,FP (false alarm),0.8016193450030913,0.6064688693743583,30,blue-collar,single,high.school,no,yes,no,cellular,jun,wed,2,,0,nonexistent,1.26,5076.2
+random,37003,FP (false alarm),0.7774706336584613,0.5432966627281144,46,admin.,single,university.degree,no,yes,no,cellular,jul,mon,5,,0,nonexistent,1.048,5076.2
+random,40456,FP (false alarm),0.969996699738519,1.5096012283796756,37,management,married,university.degree,no,yes,yes,telephone,aug,tue,2,6.0,1,success,0.904,4991.6
+most confident,39326,FP (false alarm),0.9822080948189575,1.741981053617668,38,student,single,,no,yes,no,cellular,mar,mon,1,11.0,1,success,0.639,5008.7
+most confident,39029,FP (false alarm),0.9812039491672931,1.717692676620192,64,housemaid,married,basic.4y,no,no,yes,cellular,dec,thu,1,6.0,1,success,0.714,5023.5
+most confident,39274,FP (false alarm),0.9804500093544003,1.7002789010721973,62,technician,married,,no,no,no,cellular,mar,mon,3,6.0,1,success,0.646,5008.7
+most confident,38587,FP (false alarm),0.9789948730303981,1.6684551063607125,72,retired,married,basic.4y,no,no,no,cellular,oct,fri,1,6.0,1,success,0.72,5017.5
+most confident,38128,FP (false alarm),0.977376727493026,1.6355065669432587,68,retired,single,university.degree,no,yes,no,cellular,sep,fri,1,3.0,1,success,0.741,5017.5
+most confident,39034,FP (false alarm),0.9758085993904122,1.605703627608947,57,admin.,single,high.school,no,no,no,cellular,dec,mon,1,6.0,2,success,0.715,5023.5
+most confident,39035,FP (false alarm),0.9732422892106,1.5607720162253462,54,technician,divorced,professional.course,no,yes,no,cellular,dec,mon,1,6.0,1,success,0.715,5023.5
+most confident,38998,FP (false alarm),0.9722939884364874,1.5452235894316773,48,admin.,married,university.degree,no,yes,no,cellular,dec,mon,4,6.0,2,success,0.717,5023.5
+most confident,40456,FP (false alarm),0.969996699738519,1.5096012283796756,37,management,married,university.degree,no,yes,yes,telephone,aug,tue,2,6.0,1,success,0.904,4991.6
+most confident,37691,FP (false alarm),0.9684173321609229,1.486613740805441,33,admin.,single,university.degree,no,yes,no,cellular,aug,wed,1,3.0,1,success,0.854,5076.2
