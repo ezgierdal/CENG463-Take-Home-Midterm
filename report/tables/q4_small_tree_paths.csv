@@ -1,0 +1,9 @@
+leaf,path,predicted,n_train,train_yes_rate_%,n_val,val_yes_rate_%
+13,nr.employed > 5087.7  AND  cons.conf.idx > -46.6  AND  cons.price.idx <= 94,no,6185,6.790622473726758,2047,6.546165119687347
+14,nr.employed > 5087.7  AND  cons.conf.idx > -46.6  AND  cons.price.idx > 94,no,3570,3.361344537815126,1194,4.438860971524288
+7,nr.employed <= 5087.7  AND  missingindicator_pdays > 0.5  AND  contact_cellular > 0.5,yes,904,38.49557522123894,322,35.40372670807454
+11,nr.employed > 5087.7  AND  cons.conf.idx <= -46.6  AND  default_no > 0.5,yes,688,22.819767441860463,228,24.12280701754386
+3,nr.employed <= 5087.7  AND  missingindicator_pdays <= 0.5  AND  pdays <= 18.5,yes,370,71.62162162162163,118,66.94915254237289
+6,nr.employed <= 5087.7  AND  missingindicator_pdays > 0.5  AND  contact_cellular <= 0.5,yes,178,20.786516853932586,62,19.35483870967742
+10,nr.employed > 5087.7  AND  cons.conf.idx <= -46.6  AND  default_no <= 0.5,no,103,4.854368932038835,28,10.714285714285714
+4,nr.employed <= 5087.7  AND  missingindicator_pdays <= 0.5  AND  pdays > 18.5,no,2,0.0,1,100.0

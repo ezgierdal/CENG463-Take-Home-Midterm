@@ -1,0 +1,3 @@
+criterion,max_depth,min_samples_leaf,ccp_alpha,class_weight,CV Macro-F1,CV sd,train Macro-F1
+gini,5,1,0.0,balanced,0.6905338645391391,0.008764330613693442,0.7027828261729965
+entropy,5,1,0.001,balanced,0.688178243192054,0.010866887121602357,0.6973761581008439
