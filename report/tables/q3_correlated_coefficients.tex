@@ -1,0 +1,14 @@
+\begin{tabular}{lrrrl}
+\toprule
+feature & OLS & Ridge (alpha=25.9) & Lasso (alpha=0.00104) & OLS identifiable \\
+\midrule
+GarageCars & 0.0299 & 0.0426 & 0.0465 & yes \\
+GarageArea & 0.0059 & 0.0048 & 0.0000 & yes \\
+GrLivArea & 0.0518 & 0.0429 & 0.0692 & no (min-norm value) \\
+TotRmsAbvGrd & 0.0247 & 0.0254 & 0.0211 & yes \\
+TotalBsmtSF & 0.0123 & 0.0011 & 0.0000 & no (min-norm value) \\
+1stFlrSF & 0.0179 & 0.0193 & 0.0000 & no (min-norm value) \\
+YearBuilt & 0.0535 & 0.0443 & 0.0568 & yes \\
+GarageYrBlt & -0.0017 & -0.0052 & 0.0000 & yes \\
+\bottomrule
+\end{tabular}

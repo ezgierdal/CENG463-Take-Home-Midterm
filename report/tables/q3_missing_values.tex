@@ -1,0 +1,25 @@
+\begin{tabular}{lrrrl}
+\toprule
+column & missing\_raw & missing\_after\_recoding & pct\_raw & handling \\
+\midrule
+PoolQC & 1453 & 0 & 99.5 & NA = feature absent -> level 'None' (row-wise rule); rest imputed in pipeline \\
+MiscFeature & 1406 & 0 & 96.3 & NA = feature absent -> level 'None' (row-wise rule); rest imputed in pipeline \\
+Alley & 1369 & 0 & 93.8 & NA = feature absent -> level 'None' (row-wise rule); rest imputed in pipeline \\
+Fence & 1179 & 0 & 80.8 & NA = feature absent -> level 'None' (row-wise rule); rest imputed in pipeline \\
+MasVnrType & 872 & 13 & 59.7 & NA = feature absent -> level 'None' (row-wise rule); rest imputed in pipeline \\
+FireplaceQu & 690 & 0 & 47.3 & NA = feature absent -> level 'None' (row-wise rule); rest imputed in pipeline \\
+LotFrontage & 259 & 259 & 17.7 & true missing -> imputed in pipeline (numeric: median + indicator; categorical: 'missing') \\
+GarageType & 81 & 0 & 5.5 & NA = feature absent -> level 'None' (row-wise rule); rest imputed in pipeline \\
+GarageYrBlt & 81 & 81 & 5.5 & true missing -> imputed in pipeline (numeric: median + indicator; categorical: 'missing') \\
+GarageFinish & 81 & 0 & 5.5 & NA = feature absent -> level 'None' (row-wise rule); rest imputed in pipeline \\
+GarageQual & 81 & 0 & 5.5 & NA = feature absent -> level 'None' (row-wise rule); rest imputed in pipeline \\
+GarageCond & 81 & 0 & 5.5 & NA = feature absent -> level 'None' (row-wise rule); rest imputed in pipeline \\
+BsmtFinType2 & 38 & 1 & 2.6 & NA = feature absent -> level 'None' (row-wise rule); rest imputed in pipeline \\
+BsmtExposure & 38 & 1 & 2.6 & NA = feature absent -> level 'None' (row-wise rule); rest imputed in pipeline \\
+BsmtFinType1 & 37 & 0 & 2.5 & NA = feature absent -> level 'None' (row-wise rule); rest imputed in pipeline \\
+BsmtCond & 37 & 0 & 2.5 & NA = feature absent -> level 'None' (row-wise rule); rest imputed in pipeline \\
+BsmtQual & 37 & 0 & 2.5 & NA = feature absent -> level 'None' (row-wise rule); rest imputed in pipeline \\
+MasVnrArea & 8 & 8 & 0.5 & true missing -> imputed in pipeline (numeric: median + indicator; categorical: 'missing') \\
+Electrical & 1 & 1 & 0.1 & true missing -> imputed in pipeline (numeric: median + indicator; categorical: 'missing') \\
+\bottomrule
+\end{tabular}

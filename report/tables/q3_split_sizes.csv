@@ -1,0 +1,4 @@
+partition,n_rows,mean_price_$,median_price_$,n_GrLivArea_gt_4000
+train,876,181524.2876712329,162950.0,4
+validation,292,180601.98287671234,163250.0,0
+test,292,179431.13356164383,163500.0,0

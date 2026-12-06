@@ -1,0 +1,18 @@
+{
+  "Dummy (mean)": {},
+  "OLS": {},
+  "Ridge": {
+    "alpha": 25.92943797404667
+  },
+  "Lasso": {
+    "alpha": 0.0010404983103657853
+  },
+  "Decision tree": {
+    "max_depth": 7
+  },
+  "Random forest": {
+    "max_depth": 15,
+    "max_features": 0.33,
+    "min_samples_leaf": 1
+  }
+}

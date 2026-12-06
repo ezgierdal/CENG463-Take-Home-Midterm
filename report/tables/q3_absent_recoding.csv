@@ -1,0 +1,16 @@
+column,rule_basis,missing_raw,filled_as_None,still_missing
+BsmtQual,TotalBsmtSF,37,37,0
+BsmtCond,TotalBsmtSF,37,37,0
+BsmtExposure,TotalBsmtSF,38,37,1
+BsmtFinType1,TotalBsmtSF,37,37,0
+BsmtFinType2,TotalBsmtSF,38,37,1
+GarageType,GarageArea,81,81,0
+GarageFinish,GarageArea,81,81,0
+GarageQual,GarageArea,81,81,0
+GarageCond,GarageArea,81,81,0
+FireplaceQu,Fireplaces,690,690,0
+PoolQC,PoolArea,1453,1453,0
+MasVnrType,MasVnrArea,872,859,13
+Alley,documentation,1369,1369,0
+Fence,documentation,1179,1179,0
+MiscFeature,documentation,1406,1406,0

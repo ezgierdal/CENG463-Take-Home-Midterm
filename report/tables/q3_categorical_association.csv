@@ -1,0 +1,5 @@
+feature_1,feature_2,cramers_v
+MSSubClass,BldgType,0.8913836803195259
+MSSubClass,HouseStyle,0.8479747118156519
+Exterior1st,Exterior2nd,0.7588837555227448
+GarageQual,GarageCond,0.7042388688605282

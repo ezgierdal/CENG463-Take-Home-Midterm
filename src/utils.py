@@ -45,11 +45,17 @@ def sample_sd_cv_results(res: pd.DataFrame) -> pd.DataFrame:
     return res
 
 
+def usd(x) -> str:
+    """Dollar amounts in LaTeX tables: whole dollars with thousands separators."""
+    return "--" if pd.isna(x) else f"{x:,.0f}"
+
+
 def save_table(df: pd.DataFrame, name: str, index: bool = False,
-               float_format: str = "%.4f", caption: str | None = None) -> None:
+               float_format: str = "%.4f", caption: str | None = None, formatters: dict | None = None) -> None:
+    """Write `df` as .csv (raw values) and .tex (formatted; `formatters` maps column -> callable)."""
     df.to_csv(TABLES / f"{name}.csv", index=index)
     tex = df.to_latex(index=index, float_format=float_format, escape=True, na_rep="--",
-                      caption=caption, label=f"tab:{name}" if caption else None)
+                      caption=caption, label=f"tab:{name}" if caption else None, formatters=formatters)
     # characters that pandas does not escape but the T1 font encoding mis-renders
     tex = tex.replace("±", r"$\pm$").replace("`", "")
     (TABLES / f"{name}.tex").write_text(tex)
