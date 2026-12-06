@@ -1,9 +1,9 @@
 exp.,status,procedure,ROC-AUC,PR-AUC,Macro-F1
-L1a (n=1000),INVALID,"SelectKBest(k=20) on all rows, then CV",0.795 ± 0.033,0.405 ± 0.076,0.579 ± 0.036
+L1a (n=1000),INVALID,"SelectKBest(k=20) on all training rows, then CV",0.795 ± 0.033,0.405 ± 0.076,0.579 ± 0.036
 L1a (n=1000),VALID,SelectKBest(k=20) inside CV pipeline,0.398 ± 0.075,0.100 ± 0.016,0.446 ± 0.027
-L1b (n=full train),INVALID,"SelectKBest(k=20) on all rows, then CV",0.601 ± 0.012,0.160 ± 0.012,0.473 ± 0.008
+L1b (n=full train),INVALID,"SelectKBest(k=20) on all training rows, then CV",0.601 ± 0.012,0.160 ± 0.012,0.473 ± 0.008
 L1b (n=full train),VALID,SelectKBest(k=20) inside CV pipeline,0.499 ± 0.029,0.117 ± 0.011,0.437 ± 0.011
-L2,INVALID,"preprocessing fitted on train+val+test, then CV",0.790 ± 0.012,0.457 ± 0.024,0.673 ± 0.006
+L2,INVALID,"preprocessing fitted on all training rows, then CV",0.790 ± 0.012,0.458 ± 0.024,0.673 ± 0.006
 L2,VALID,preprocessing inside CV pipeline,0.790 ± 0.012,0.458 ± 0.024,0.674 ± 0.006
 L3,INVALID,pipeline + post-outcome feature `duration`,0.938 ± 0.004,0.599 ± 0.024,0.755 ± 0.007
 L3,VALID,pipeline without `duration`,0.790 ± 0.012,0.458 ± 0.024,0.674 ± 0.006
