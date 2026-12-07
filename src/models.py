@@ -42,3 +42,19 @@ def knn_pipeline(oversample: bool = False, **params):
         steps.append(("ros", RandomOverSampler(random_state=SEED)))
     steps.append(("clf", KNeighborsClassifier(**params)))
     return ImbPipeline(steps)
+
+
+def tree_model_from_params(name: str, params: dict) -> Pipeline:
+    """Rebuild a frozen Q4 tree model from the parameters saved in artifacts/q4_best_params.json.
+    Uses a single core (n_jobs=1) so that timing comparisons are fair."""
+    from sklearn.ensemble import AdaBoostClassifier, GradientBoostingClassifier, RandomForestClassifier
+    from sklearn.tree import DecisionTreeClassifier
+    cls = {"Decision tree": DecisionTreeClassifier, "Random forest": RandomForestClassifier,
+           "AdaBoost": AdaBoostClassifier, "Gradient boosting": GradientBoostingClassifier}[name]
+    top = {k: v for k, v in params.items() if "__" not in k}
+    if name == "AdaBoost":
+        base = {k.split("__", 1)[1]: v for k, v in params.items() if k.startswith("estimator__")}
+        top["estimator"] = DecisionTreeClassifier(**base)
+    if "n_jobs" in top:
+        top["n_jobs"] = 1
+    return Pipeline([("pre", build_preprocessor("tree")), ("clf", cls(**top))])

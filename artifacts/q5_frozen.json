@@ -1,0 +1,100 @@
+{
+  "candidates": {
+    "Logistic Regression": {
+      "family": "linear",
+      "balanced_sample_weight": false,
+      "estimator": "LogisticRegression(C=10, class_weight='balanced', max_iter=5000,                    random_state=42)"
+    },
+    "Bernoulli NB": {
+      "family": "probabilistic",
+      "balanced_sample_weight": false,
+      "estimator": "BernoulliNB(alpha=20.0)"
+    },
+    "Decision tree": {
+      "family": "single tree",
+      "balanced_sample_weight": false,
+      "estimator": "DecisionTreeClassifier(class_weight='balanced', max_depth=5, random_state=42)"
+    },
+    "Random forest": {
+      "family": "ensemble (bagging)",
+      "balanced_sample_weight": false,
+      "estimator": "RandomForestClassifier(class_weight='balanced_subsample', min_samples_leaf=3,                        n_estimators=300, n_jobs=1, random_state=42)"
+    },
+    "AdaBoost": {
+      "family": "ensemble (boosting)",
+      "balanced_sample_weight": true,
+      "estimator": "AdaBoostClassifier(estimator=DecisionTreeClassifier(max_depth=1,                                                     random_state=42),                    learning_rate=0.05, n_estimators=100, random_state=42)"
+    },
+    "Gradient boosting": {
+      "family": "ensemble (boosting)",
+      "balanced_sample_weight": true,
+      "estimator": "GradientBoostingClassifier(learning_rate=0.01, n_estimators=600,                            random_state=42)"
+    }
+  },
+  "decision_threshold": 0.5,
+  "trained_on": "training partition only (12 000 rows)",
+  "selection_rule": "highest weighted score (ROC weights from RANKING) if the leader wins >= 2/3 of random weightings around the chosen weights; otherwise the higher-CV model of the two leaders if the OOF paired bootstrap CI excludes 0, else the more interpretable one",
+  "ranking": [
+    "performance",
+    "robustness",
+    "interpretability",
+    "cost",
+    "complexity"
+  ],
+  "weights": {
+    "performance": 0.45666666666666667,
+    "robustness": 0.25666666666666665,
+    "interpretability": 0.15666666666666668,
+    "cost": 0.09,
+    "complexity": 0.04
+  },
+  "clear_win_share_percent": 66.66666666666667,
+  "decision_tree_leaves": 28,
+  "interpretability_scores": {
+    "Logistic Regression": 5,
+    "Decision tree": 4,
+    "Bernoulli NB": 4,
+    "AdaBoost": 3,
+    "Random forest": 2,
+    "Gradient boosting": 2
+  },
+  "complexity_scores": {
+    "Logistic Regression": 1,
+    "Decision tree": 1,
+    "Bernoulli NB": 1,
+    "Random forest": 2,
+    "AdaBoost": 3,
+    "Gradient boosting": 3
+  },
+  "selection_steps": [
+    [
+      "weighted-score leader",
+      "Random forest"
+    ],
+    [
+      "runner-up",
+      "Decision tree"
+    ],
+    [
+      "score margin",
+      "0.020"
+    ],
+    [
+      "leader wins in random weightings around the chosen weights",
+      "58.9 % (needed: 66.7 %)"
+    ],
+    [
+      "tie-break: OOF paired bootstrap, Macro-F1 Random forest - Decision tree",
+      "95% CI [0.0178, 0.0319]"
+    ],
+    [
+      "decision",
+      "tie; CV performance advantage supported by the paired bootstrap"
+    ],
+    [
+      "selected model",
+      "Random forest"
+    ]
+  ],
+  "selected_model": "Random forest"
+}

@@ -1,0 +1,6 @@
+criterion,rank,ROC weight
+performance,1,0.45666666666666667
+robustness,2,0.25666666666666665
+interpretability,3,0.15666666666666668
+cost,4,0.09
+complexity,5,0.04

@@ -1,0 +1,55 @@
+scenario,severity,model,mean,std
+A: numeric noise (x training SD),0.0,Logistic Regression,0.6671260389490508,
+A: numeric noise (x training SD),0.0,Bernoulli NB,0.6766067538126361,
+A: numeric noise (x training SD),0.0,Decision tree,0.6746764314331881,
+A: numeric noise (x training SD),0.0,Random forest,0.7002568798539652,
+A: numeric noise (x training SD),0.0,AdaBoost,0.6814201426490907,
+A: numeric noise (x training SD),0.0,Gradient boosting,0.6745562130177515,
+A: numeric noise (x training SD),0.1,Logistic Regression,0.6536960427213975,0.004422670168556636
+A: numeric noise (x training SD),0.1,Bernoulli NB,0.6346720393724383,0.002913001026476193
+A: numeric noise (x training SD),0.1,Decision tree,0.6593680504604942,0.0049246034874094085
+A: numeric noise (x training SD),0.1,Random forest,0.6970240401357345,0.0026178055336542275
+A: numeric noise (x training SD),0.1,AdaBoost,0.6756408697971595,0.0031677199016617356
+A: numeric noise (x training SD),0.1,Gradient boosting,0.6440833654926705,0.002256764395241716
+A: numeric noise (x training SD),0.25,Logistic Regression,0.6121459081427472,0.0023433036780603402
+A: numeric noise (x training SD),0.25,Bernoulli NB,0.6181714612373099,0.003393120405064214
+A: numeric noise (x training SD),0.25,Decision tree,0.632329258875495,0.0025952717990565225
+A: numeric noise (x training SD),0.25,Random forest,0.6842764246857572,0.006234345104510162
+A: numeric noise (x training SD),0.25,AdaBoost,0.6496445539496546,0.00480350575751061
+A: numeric noise (x training SD),0.25,Gradient boosting,0.6252374701939365,0.0053689263704524365
+A: numeric noise (x training SD),0.5,Logistic Regression,0.5448566928862095,0.004783783230882628
+A: numeric noise (x training SD),0.5,Bernoulli NB,0.6100094864430823,0.0030513454343726386
+A: numeric noise (x training SD),0.5,Decision tree,0.6107603153462577,0.00423236023624099
+A: numeric noise (x training SD),0.5,Random forest,0.6649320112414326,0.0021510781138552554
+A: numeric noise (x training SD),0.5,AdaBoost,0.6375151881358259,0.006868922658861948
+A: numeric noise (x training SD),0.5,Gradient boosting,0.6091630522250424,0.001401183324237123
+A: numeric noise (x training SD),1.0,Logistic Regression,0.491565307352926,0.007438775690330022
+A: numeric noise (x training SD),1.0,Bernoulli NB,0.5832143798846294,0.005125758845988285
+A: numeric noise (x training SD),1.0,Decision tree,0.5541930867351577,0.005777927204438025
+A: numeric noise (x training SD),1.0,Random forest,0.6589273378449538,0.007851617354158198
+A: numeric noise (x training SD),1.0,AdaBoost,0.60216133415936,0.0027925012476396754
+A: numeric noise (x training SD),1.0,Gradient boosting,0.5777907031159973,0.0036753035614871575
+B: missing inputs (MCAR rate),0.0,Logistic Regression,0.6671260389490508,
+B: missing inputs (MCAR rate),0.0,Bernoulli NB,0.6766067538126361,
+B: missing inputs (MCAR rate),0.0,Decision tree,0.6746764314331881,
+B: missing inputs (MCAR rate),0.0,Random forest,0.7002568798539652,
+B: missing inputs (MCAR rate),0.0,AdaBoost,0.6814201426490907,
+B: missing inputs (MCAR rate),0.0,Gradient boosting,0.6745562130177515,
+B: missing inputs (MCAR rate),0.1,Logistic Regression,0.616702937968445,0.0038654476777203193
+B: missing inputs (MCAR rate),0.1,Bernoulli NB,0.6749386779608331,0.0029852996360868055
+B: missing inputs (MCAR rate),0.1,Decision tree,0.6657585603778503,0.004260812061203676
+B: missing inputs (MCAR rate),0.1,Random forest,0.6921563638593051,0.006334866442107147
+B: missing inputs (MCAR rate),0.1,AdaBoost,0.6725242867897244,0.0046653686568704595
+B: missing inputs (MCAR rate),0.1,Gradient boosting,0.6768720700107084,0.0043847910813206185
+B: missing inputs (MCAR rate),0.25,Logistic Regression,0.5664940701334709,0.007337085967633179
+B: missing inputs (MCAR rate),0.25,Bernoulli NB,0.6664858449917317,0.00752868196100257
+B: missing inputs (MCAR rate),0.25,Decision tree,0.6512584065258209,0.004801884403328118
+B: missing inputs (MCAR rate),0.25,Random forest,0.6691719951586221,0.004803183687255347
+B: missing inputs (MCAR rate),0.25,AdaBoost,0.6597071458473008,0.004250527686150559
+B: missing inputs (MCAR rate),0.25,Gradient boosting,0.6706567585867644,0.0074540331349366665
+B: missing inputs (MCAR rate),0.5,Logistic Regression,0.5326076274249091,0.011562691879363254
+B: missing inputs (MCAR rate),0.5,Bernoulli NB,0.6532917233066835,0.004184676167159778
+B: missing inputs (MCAR rate),0.5,Decision tree,0.6168288731658469,0.014183276369265816
+B: missing inputs (MCAR rate),0.5,Random forest,0.5966970063347663,0.012403015583683237
+B: missing inputs (MCAR rate),0.5,AdaBoost,0.6222510917791618,0.014346540108290515
+B: missing inputs (MCAR rate),0.5,Gradient boosting,0.63998259094867,0.006320343661959649

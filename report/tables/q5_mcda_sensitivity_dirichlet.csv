@@ -1,0 +1,7 @@
+model,around chosen weights,uniform over all weightings
+Logistic Regression,1.2,26.640000000000004
+Bernoulli NB,13.05,9.49
+Decision tree,26.85,50.36000000000001
+Random forest,58.9,13.51
+AdaBoost,0.0,0.0
+Gradient boosting,0.0,0.0

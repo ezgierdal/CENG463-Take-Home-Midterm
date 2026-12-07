@@ -1,0 +1,7 @@
+model,family,frozen hyper-parameters,class balancing
+Logistic Regression,linear,C=10; class_weight=balanced,class_weight=balanced
+Bernoulli NB,probabilistic,alpha=20.0; n_bins=500,none
+Decision tree,single tree,criterion=gini; max_depth=5; min_samples_leaf=1; ccp_alpha=0.0,class_weight=balanced
+Random forest,ensemble (bagging),n_estimators=300; max_depth=None; max_features=sqrt; min_samples_leaf=3,class_weight=balanced_subsample
+AdaBoost,ensemble (boosting),n_estimators=100; learning_rate=0.05; base tree max_depth=1,balanced sample weights
+Gradient boosting,ensemble (boosting),n_estimators=600; learning_rate=0.01; max_depth=3,balanced sample weights

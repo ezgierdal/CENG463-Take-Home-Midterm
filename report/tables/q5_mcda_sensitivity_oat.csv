@@ -1,0 +1,17 @@
+weights,winner,runner_up,margin
+chosen (ROC),Random forest,Decision tree,0.01974704437255992
+performance x0.5,Decision tree,Random forest,0.0040879205846089395
+performance x1.5,Random forest,Bernoulli NB,0.03452637348158505
+robustness x0.5,Bernoulli NB,Decision tree,0.00248966271761053
+robustness x1.5,Random forest,AdaBoost,0.06913237844632691
+interpretability x0.5,Random forest,Decision tree,0.06392084380386243
+interpretability x1.5,Decision tree,Bernoulli NB,0.005505123568820824
+cost x0.5,Random forest,Decision tree,0.05518821963020604
+cost x1.5,Decision tree,Bernoulli NB,0.006672810277588481
+complexity x0.5,Random forest,Decision tree,0.030354126910775325
+complexity x1.5,Random forest,Decision tree,0.009555925855450731
+only performance,Random forest,AdaBoost,0.05579457627763795
+only robustness,Random forest,AdaBoost,0.24013565307886608
+only interpretability,Logistic Regression,Bernoulli NB,0.25
+only cost,Decision tree,Logistic Regression,0.0064191812446796614
+only complexity,Logistic Regression,Bernoulli NB,0.0

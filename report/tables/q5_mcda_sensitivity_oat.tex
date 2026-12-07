@@ -1,0 +1,22 @@
+\begin{tabular}{lllr}
+\toprule
+weights & winner & runner\_up & margin \\
+\midrule
+chosen (ROC) & Random forest & Decision tree & 0.020 \\
+performance x0.5 & Decision tree & Random forest & 0.004 \\
+performance x1.5 & Random forest & Bernoulli NB & 0.035 \\
+robustness x0.5 & Bernoulli NB & Decision tree & 0.002 \\
+robustness x1.5 & Random forest & AdaBoost & 0.069 \\
+interpretability x0.5 & Random forest & Decision tree & 0.064 \\
+interpretability x1.5 & Decision tree & Bernoulli NB & 0.006 \\
+cost x0.5 & Random forest & Decision tree & 0.055 \\
+cost x1.5 & Decision tree & Bernoulli NB & 0.007 \\
+complexity x0.5 & Random forest & Decision tree & 0.030 \\
+complexity x1.5 & Random forest & Decision tree & 0.010 \\
+only performance & Random forest & AdaBoost & 0.056 \\
+only robustness & Random forest & AdaBoost & 0.240 \\
+only interpretability & Logistic Regression & Bernoulli NB & 0.250 \\
+only cost & Decision tree & Logistic Regression & 0.006 \\
+only complexity & Logistic Regression & Bernoulli NB & 0.000 \\
+\bottomrule
+\end{tabular}
