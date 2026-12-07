@@ -10,6 +10,8 @@ for nb in notebooks/0*.ipynb; do          # 01_..., 02_..., ... in question orde
   "$PY/jupyter" nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=3600 "$nb"
 done
 
+"$PY/python" -m src.report_tables   # typeset the report tables from the .csv files
+
 if command -v tectonic >/dev/null 2>&1; then
   (cd report && tectonic main.tex)
 elif command -v latexmk >/dev/null 2>&1; then

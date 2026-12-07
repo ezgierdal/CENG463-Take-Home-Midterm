@@ -1,27 +1,27 @@
-\begin{tabular}{lllrrrl}
+\begin{tabular}{llllrr>{\raggedright\arraybackslash}p{5.4cm}}
 \toprule
-column & role & missing\_code & missing\_\% & top\_level\_\% & IQR\_outliers & flags \\
+Column & Role & Missing code & Missing [\%] & Top level [\%] & IQR outliers & Note \\
 \midrule
-age & numeric & - & 0.0 & 4.7 & 469.0 &  \\
-job & categorical & 'unknown' & 0.8 & 25.3 & -- &  \\
-marital & categorical & 'unknown' & 0.2 & 60.5 & -- &  \\
-education & categorical & 'unknown' & 4.2 & 29.5 & -- & rare level (<30 rows) \\
-default & categorical & 'unknown' & 20.9 & 79.1 & -- & rare level (<30 rows) \\
-housing & categorical & 'unknown' & 2.4 & 52.4 & -- &  \\
-loan & categorical & 'unknown' & 2.4 & 82.4 & -- &  \\
-contact & categorical & - & 0.0 & 63.5 & -- &  \\
-month & categorical & - & 0.0 & 33.4 & -- &  \\
-day\_of\_week & categorical & - & 0.0 & 20.9 & -- &  \\
-duration & excluded (post-outcome) & - & 0.0 & 0.4 & 2963.0 & known only after the call -> leakage \\
-campaign & numeric & - & 0.0 & 42.8 & 2406.0 &  \\
-pdays & numeric & 999 & 96.3 & 96.3 & 82.0 & mostly missing; near-constant; sentinel 999 -> NaN + missing indicator \\
-previous & numeric & - & 0.0 & 86.3 & 5625.0 &  \\
-poutcome & categorical & - & 0.0 & 86.3 & -- &  \\
-emp.var.rate & numeric & - & 0.0 & 39.4 & 0.0 & macro-economic, time-dependent \\
-cons.price.idx & numeric & - & 0.0 & 18.9 & 0.0 & macro-economic, time-dependent \\
-cons.conf.idx & numeric & - & 0.0 & 18.9 & 447.0 & macro-economic, time-dependent \\
-euribor3m & numeric & - & 0.0 & 7.0 & 0.0 & macro-economic, time-dependent \\
-nr.employed & numeric & - & 0.0 & 39.4 & 0.0 & macro-economic, time-dependent \\
-y & target & - & 0.0 & 88.7 & -- &  \\
+\texttt{age} & numeric & -- & 0.0 & 4.7 & 469 &  \\
+\texttt{job} & categorical & 'unknown' & 0.8 & 25.3 & -- &  \\
+\texttt{marital} & categorical & 'unknown' & 0.2 & 60.5 & -- &  \\
+\texttt{education} & categorical & 'unknown' & 4.2 & 29.5 & -- & rare level (<30 rows) \\
+\texttt{default} & categorical & 'unknown' & 20.9 & 79.1 & -- & rare level (<30 rows) \\
+\texttt{housing} & categorical & 'unknown' & 2.4 & 52.4 & -- &  \\
+\texttt{loan} & categorical & 'unknown' & 2.4 & 82.4 & -- &  \\
+\texttt{contact} & categorical & -- & 0.0 & 63.5 & -- &  \\
+\texttt{month} & categorical & -- & 0.0 & 33.4 & -- &  \\
+\texttt{day\_of\_week} & categorical & -- & 0.0 & 20.9 & -- &  \\
+\texttt{duration} & excluded (post-outcome) & -- & 0.0 & 0.4 & 2,963 & known only after the call $\to$ leakage \\
+\texttt{campaign} & numeric & -- & 0.0 & 42.8 & 2,406 &  \\
+\texttt{pdays} & numeric & 999 & 96.3 & 96.3 & 82 & mostly missing; near-constant; sentinel 999 $\to$ NaN + missing indicator \\
+\texttt{previous} & numeric & -- & 0.0 & 86.3 & 5,625 &  \\
+\texttt{poutcome} & categorical & -- & 0.0 & 86.3 & -- &  \\
+\texttt{emp.var.rate} & numeric & -- & 0.0 & 39.4 & 0 & macro-economic, time-dependent \\
+\texttt{cons.price.idx} & numeric & -- & 0.0 & 18.9 & 0 & macro-economic, time-dependent \\
+\texttt{cons.conf.idx} & numeric & -- & 0.0 & 18.9 & 447 & macro-economic, time-dependent \\
+\texttt{euribor3m} & numeric & -- & 0.0 & 7.0 & 0 & macro-economic, time-dependent \\
+\texttt{nr.employed} & numeric & -- & 0.0 & 39.4 & 0 & macro-economic, time-dependent \\
+\texttt{y} & target & -- & 0.0 & 88.7 & -- &  \\
 \bottomrule
 \end{tabular}

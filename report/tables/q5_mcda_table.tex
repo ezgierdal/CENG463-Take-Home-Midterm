@@ -1,12 +1,15 @@
 \begin{tabular}{lrrrrrrrrrrrr}
 \toprule
-model & cv\_macro\_f1 & robustness\_mean\_retained & interpretability\_1to5 & time\_s & complexity\_1to3 & value\_performance & value\_robustness & value\_interpretability & value\_cost & value\_complexity & weighted\_score & rank \\
+& \multicolumn{5}{c}{Raw measures} & \multicolumn{5}{c}{Values in $[0,1]$ (1 = best)} & & \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+Model & \shortstack{CV\\Macro-F1} & \shortstack{Robust-\\ness} & \shortstack{Interpre-\\tability} & \shortstack{Time\\{[s]}} & \shortstack{Comple-\\xity}
+ & Perf. & Rob. & Interp. & Cost & Compl. & Score & Rank \\
 \midrule
-Random forest & 0.7151 & 0.966 & 2 & 1.410 & 2 & 1.000 & 1.000 & 0.250 & 0.268 & 0.500 & 0.797 & 1 \\
-Decision tree & 0.6905 & 0.910 & 4 & 0.035 & 1 & 0.900 & 0.462 & 0.750 & 1.000 & 1.000 & 0.777 & 2 \\
-Bernoulli NB & 0.6972 & 0.904 & 4 & 0.039 & 1 & 0.927 & 0.398 & 0.750 & 0.977 & 1.000 & 0.771 & 3 \\
-AdaBoost & 0.7014 & 0.941 & 3 & 0.439 & 3 & 0.944 & 0.760 & 0.500 & 0.498 & 0.000 & 0.749 & 4 \\
-Logistic Regression & 0.6738 & 0.863 & 5 & 0.036 & 1 & 0.831 & 0.000 & 1.000 & 0.994 & 1.000 & 0.666 & 5 \\
-Gradient boosting & 0.6817 & 0.910 & 2 & 5.458 & 3 & 0.864 & 0.462 & 0.250 & 0.000 & 0.000 & 0.552 & 6 \\
+Random forest & 0.715 & 0.966 & 2 & 1.41 & 2 & 1.00 & 1.00 & 0.25 & 0.27 & 0.50 & 0.797 & 1 \\
+Decision tree & 0.691 & 0.910 & 4 & 0.03 & 1 & 0.90 & 0.46 & 0.75 & 1.00 & 1.00 & 0.777 & 2 \\
+Bernoulli NB & 0.697 & 0.904 & 4 & 0.04 & 1 & 0.93 & 0.40 & 0.75 & 0.98 & 1.00 & 0.771 & 3 \\
+AdaBoost & 0.701 & 0.941 & 3 & 0.44 & 3 & 0.94 & 0.76 & 0.50 & 0.50 & 0.00 & 0.749 & 4 \\
+Logistic Regression & 0.674 & 0.863 & 5 & 0.04 & 1 & 0.83 & 0.00 & 1.00 & 0.99 & 1.00 & 0.666 & 5 \\
+Gradient boosting & 0.682 & 0.910 & 2 & 5.46 & 3 & 0.86 & 0.46 & 0.25 & 0.00 & 0.00 & 0.552 & 6 \\
 \bottomrule
 \end{tabular}

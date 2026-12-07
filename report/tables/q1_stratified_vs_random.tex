@@ -1,14 +1,16 @@
 \begin{tabular}{rrlrrrr}
 \toprule
-n & n\_positive & method & mean\_max\_dev\_pp & p95\_max\_dev\_pp & worst\_max\_dev\_pp & pct\_runs\_val\_or\_test\_without\_positives \\
+& & & \multicolumn{3}{c}{Largest deviation of a partition [pp]} & Val./test without \\
+\cmidrule(lr){4-6}
+$n$ & Positives & Method & mean & 95th percentile & worst & a positive [\%] \\
 \midrule
-20000 & 2253 & random & 0.514 & 1.016 & 1.590 & 0.000 \\
-20000 & 2253 & stratified & 0.015 & 0.015 & 0.015 & 0.000 \\
-2000 & 225 & random & 1.604 & 3.250 & 6.250 & 0.000 \\
-2000 & 225 & stratified & 0.000 & 0.000 & 0.000 & 0.000 \\
-200 & 23 & random & 4.998 & 9.000 & 13.500 & 0.400 \\
-200 & 23 & stratified & 1.500 & 1.500 & 1.500 & 0.000 \\
-60 & 7 & random & 9.040 & 13.333 & 30.000 & 36.800 \\
-60 & 7 & stratified & 5.000 & 5.000 & 5.000 & 0.000 \\
+20,000 & 2,253 & random & 0.514 & 1.016 & 1.590 & 0.0 \\
+20,000 & 2,253 & stratified & 0.015 & 0.015 & 0.015 & 0.0 \\
+2,000 & 225 & random & 1.604 & 3.250 & 6.250 & 0.0 \\
+2,000 & 225 & stratified & 0.000 & 0.000 & 0.000 & 0.0 \\
+200 & 23 & random & 4.998 & 9.000 & 13.500 & 0.4 \\
+200 & 23 & stratified & 1.500 & 1.500 & 1.500 & 0.0 \\
+60 & 7 & random & 9.040 & 13.333 & 30.000 & 36.8 \\
+60 & 7 & stratified & 5.000 & 5.000 & 5.000 & 0.0 \\
 \bottomrule
 \end{tabular}

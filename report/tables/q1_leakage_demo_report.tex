@@ -1,6 +1,6 @@
-\begin{tabular}{llllll}
+\begin{tabular}{ll>{\raggedright\arraybackslash}p{5.6cm}ccc}
 \toprule
-exp. & status & procedure & ROC-AUC & PR-AUC & Macro-F1 \\
+Exp. & Status & Procedure & ROC-AUC & PR-AUC & Macro-F1 \\
 \midrule
 L1a (n=1000) & INVALID & SelectKBest(k=20) on all training rows, then CV & 0.795 $\pm$ 0.033 & 0.405 $\pm$ 0.076 & 0.579 $\pm$ 0.036 \\
 L1a (n=1000) & VALID & SelectKBest(k=20) inside CV pipeline & 0.398 $\pm$ 0.075 & 0.100 $\pm$ 0.016 & 0.446 $\pm$ 0.027 \\

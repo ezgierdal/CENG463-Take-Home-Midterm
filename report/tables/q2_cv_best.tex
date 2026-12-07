@@ -1,11 +1,11 @@
-\begin{tabular}{llllllrl}
+\begin{tabular}{l>{\raggedright\arraybackslash}p{3.3cm}cccc r>{\raggedright\arraybackslash}p{1.9cm}}
 \toprule
-model & best\_params & cv\_macro\_f1 & cv\_accuracy & cv\_roc\_auc & cv\_pr\_auc & cv\_train\_macro\_f1 & finalized \\
+Model & Best hyper-parameters & Macro-F1 & Accuracy & ROC-AUC & PR-AUC & \shortstack{Training-fold\\Macro-F1} & Finalised \\
 \midrule
-Dummy (majority) & \{\} & 0.4702 $\pm$ 0.0001 & 0.8873 $\pm$ 0.0002 & 0.5000 $\pm$ 0.0000 & 0.1127 $\pm$ 0.0002 & 0.4702 & yes \\
-Logistic Regression & \{"C": 10, "class\_weight": "balanced"\} & 0.6738 $\pm$ 0.0069 & 0.8272 $\pm$ 0.0078 & 0.7901 $\pm$ 0.0120 & 0.4576 $\pm$ 0.0236 & 0.6780 & yes \\
-Gaussian NB & \{"var\_smoothing": 0.001\} & 0.6764 $\pm$ 0.0141 & 0.8652 $\pm$ 0.0055 & 0.7680 $\pm$ 0.0242 & 0.3642 $\pm$ 0.0271 & 0.6773 & no (NB variant not selected) \\
-Bernoulli NB & \{"alpha": 20.0, "n\_bins": 500\} & 0.6972 $\pm$ 0.0080 & 0.8620 $\pm$ 0.0066 & 0.7849 $\pm$ 0.0189 & 0.4314 $\pm$ 0.0293 & 0.6985 & yes \\
-k-NN & \{"n\_neighbors": 15, "p": 2, "weights": "distance"\} & 0.6516 $\pm$ 0.0148 & 0.8947 $\pm$ 0.0028 & 0.7651 $\pm$ 0.0179 & 0.3920 $\pm$ 0.0156 & 0.9962 & yes \\
+Dummy (majority) & -- & 0.4702 $\pm$ 0.0001 & 0.8873 $\pm$ 0.0002 & 0.5000 $\pm$ 0.0000 & 0.1127 $\pm$ 0.0002 & 0.470 & yes \\
+Logistic Regression & C=10, class\_weight=balanced & 0.6738 $\pm$ 0.0069 & 0.8272 $\pm$ 0.0078 & 0.7901 $\pm$ 0.0120 & 0.4576 $\pm$ 0.0236 & 0.678 & yes \\
+Gaussian NB & var\_smoothing=0.001 & 0.6764 $\pm$ 0.0141 & 0.8652 $\pm$ 0.0055 & 0.7680 $\pm$ 0.0242 & 0.3642 $\pm$ 0.0271 & 0.677 & no (lost to Bernoulli NB) \\
+Bernoulli NB & alpha=20.0, n\_bins=500 & 0.6972 $\pm$ 0.0080 & 0.8620 $\pm$ 0.0066 & 0.7849 $\pm$ 0.0189 & 0.4314 $\pm$ 0.0293 & 0.698 & yes \\
+k-NN & n\_neighbors=15, p=2, weights=distance & 0.6516 $\pm$ 0.0148 & 0.8947 $\pm$ 0.0028 & 0.7651 $\pm$ 0.0179 & 0.3920 $\pm$ 0.0156 & 0.996 & yes \\
 \bottomrule
 \end{tabular}

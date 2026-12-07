@@ -1,10 +1,10 @@
-\begin{tabular}{llllrrrrrr}
+\begin{tabular}{llllrrcr}
 \toprule
-pair & model\_A & model\_B & data & n & B & observed\_diff\_A\_minus\_B & ci95\_low & ci95\_high & share\_resamples\_diff\_le\_0 \\
+Pair & Model A & Model B & Data & $n$ & Difference (A $-$ B) & 95\% CI & Share of resamples $\le 0$ \\
 \midrule
-P1: top-2 by CV & Random forest & AdaBoost & validation & 4000 & 5000 & 0.0188 & 0.0045 & 0.0334 & 0.0036 \\
-P1: top-2 by CV & Random forest & AdaBoost & out-of-fold (train) & 12000 & 5000 & 0.0139 & 0.0060 & 0.0218 & 0.0006 \\
-P2: best ensemble vs best linear/probabilistic & Random forest & Bernoulli NB & validation & 4000 & 5000 & 0.0237 & 0.0119 & 0.0355 & 0.0000 \\
-P2: best ensemble vs best linear/probabilistic & Random forest & Bernoulli NB & out-of-fold (train) & 12000 & 5000 & 0.0181 & 0.0107 & 0.0257 & 0.0000 \\
+P1 & Random forest & AdaBoost & validation & 4,000 & 0.019 & [0.004, 0.033] & 0.0036 \\
+P1 & Random forest & AdaBoost & out-of-fold (train) & 12,000 & 0.014 & [0.006, 0.022] & 0.0006 \\
+P2 & Random forest & Bernoulli NB & validation & 4,000 & 0.024 & [0.012, 0.036] & 0.0000 \\
+P2 & Random forest & Bernoulli NB & out-of-fold (train) & 12,000 & 0.018 & [0.011, 0.026] & 0.0000 \\
 \bottomrule
 \end{tabular}

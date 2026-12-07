@@ -1,12 +1,12 @@
-\begin{tabular}{llll}
+\begin{tabular}{ll>{\raggedright\arraybackslash}p{6.2cm}l}
 \toprule
-model & family & frozen hyper-parameters & class balancing \\
+Model & Family & Frozen hyper-parameters & Class balancing \\
 \midrule
-Logistic Regression & linear & C=10; class\_weight=balanced & class\_weight=balanced \\
-Bernoulli NB & probabilistic & alpha=20.0; n\_bins=500 & none \\
-Decision tree & single tree & criterion=gini; max\_depth=5; min\_samples\_leaf=1; ccp\_alpha=0.0 & class\_weight=balanced \\
-Random forest & ensemble (bagging) & n\_estimators=300; max\_depth=None; max\_features=sqrt; min\_samples\_leaf=3 & class\_weight=balanced\_subsample \\
-AdaBoost & ensemble (boosting) & n\_estimators=100; learning\_rate=0.05; base tree max\_depth=1 & balanced sample weights \\
-Gradient boosting & ensemble (boosting) & n\_estimators=600; learning\_rate=0.01; max\_depth=3 & balanced sample weights \\
+Logistic Regression & linear & C=10, class\_weight=balanced & class\_weight=balanced \\
+Bernoulli NB & probabilistic & alpha=20.0, n\_bins=500 & none \\
+Decision tree & single tree & criterion=gini, max\_depth=5, min\_samples\_leaf=1, ccp\_alpha=0.0 & class\_weight=balanced \\
+Random forest & ensemble (bagging) & n\_estimators=300, max\_depth=None, max\_features=sqrt, min\_samples\_leaf=3 & class\_weight=balanced\_subsample \\
+AdaBoost & ensemble (boosting) & n\_estimators=100, learning\_rate=0.05, base tree max\_depth=1 & balanced sample weights \\
+Gradient boosting & ensemble (boosting) & n\_estimators=600, learning\_rate=0.01, max\_depth=3 & balanced sample weights \\
 \bottomrule
 \end{tabular}

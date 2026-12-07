@@ -1,0 +1,1184 @@
+% CENG 463 - Machine Learning - Take-Home Midterm report
+% Compile:  cd report && tectonic main.tex     (or latexmk -pdf main.tex, or Overleaf with the report/ folder)
+% Every number in this report is taken from the tables in tables/ and the figures in figures/,
+% which are written by the notebooks in ../notebooks (see the reproducibility appendix).
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\setlength{\emergencystretch}{3em}
+
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt}
+
+% a generated table, scaled down to the text width when it is wider
+\newcommand{\gentable}[1]{{\small\begin{adjustbox}{max width=\linewidth}\input{tables/#1}\end{adjustbox}}}
+
+\newcommand{\repo}{\url{https://github.com/ezgierdal/CENG463_Midterm}}
+
+\title{CENG 463 -- Machine Learning\\Take-Home Midterm Report}
+\author{Ezgi Erdal \quad Student ID: 310201101\\[2pt]
+\small Repository: \repo}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The study covers the supervised-learning workflow on two public datasets. Bank Marketing (will a
+client subscribe to a term deposit?) is used for Questions 1, 2, 4 and 5 with one fixed
+train/validation/test split; Ames house prices are used for Question 3. Every fitted preprocessing
+step runs inside a scikit-learn pipeline on training rows only, hyper-parameters are chosen by 5-fold
+cross-validation (CV) on the training partition, the validation partition is used for comparison and
+analysis, and each test partition is used once, on frozen models. The selected classifier is a
+class-weighted random forest (test Macro-F1 $0.720$, 95\,\% bootstrap interval $[0.699, 0.741]$); the
+selected regressor is a random forest on log-price (test RMSE \$24{,}140, $R^2 = 0.897$). The main
+threat to validity is temporal drift in the Bank Marketing data: forward-chaining evaluation gives a
+ROC-AUC of $0.565$, against $0.785$ for random splits.
+\end{abstract}
+
+\tableofcontents
+
+% =====================================================================================================
+\section{Introduction, research questions and datasets}
+% =====================================================================================================
+
+The goal of the study is a result that can be trusted rather than the highest possible test score:
+a correct data pipeline, a fixed evaluation protocol, design choices made before the test data are
+seen, and conclusions that follow from measured evidence. The research questions follow the five exam
+questions.
+
+\begin{enumerate}[label=\textbf{RQ\arabic*}]
+  \item How must the data be partitioned and preprocessed so that scores are not inflated by leakage,
+        and how large is the inflation when the rules are broken? (Q1)
+  \item How do logistic regression, Naive Bayes and $k$-NN compare on an imbalanced binary task, and
+        what do their errors show about the data and the models' assumptions? (Q2)
+  \item How do model complexity and regularisation affect the prediction of a continuous outcome? (Q3)
+  \item What do single trees, bagging and boosting gain over each other in accuracy, cost and
+        interpretability? (Q4)
+  \item Which classifier should be chosen when performance, robustness, uncertainty, interpretability
+        and cost are considered together? (Q5)
+\end{enumerate}
+
+\paragraph{Classification dataset (Q1, Q2, Q4, Q5).} \emph{Bank Marketing} (UCI id 222; Moro, Cortez
+\& Rita, 2014), file \texttt{bank-additional-full.csv}: 41{,}188 calls of a Portuguese bank's
+direct-marketing campaigns between May 2008 and November 2010. The target \texttt{y} is whether the
+client subscribed to a term deposit (11.27\,\% \emph{yes}). The 20 inputs describe the client, the
+current and the previous campaign, and five monthly macro-economic indicators. After the post-outcome
+feature \texttt{duration} is excluded (Section~\ref{sec:audit}), 9 numeric and 10 categorical
+features remain.
+
+\paragraph{Regression dataset (Q3).} \emph{Ames House Prices} (De Cock, 2011; OpenML id 42165):
+1{,}460 residential sales in Ames, Iowa (2006--2010) with 79 predictors (35 numeric, 44 categorical)
+and the target \texttt{SalePrice} in US dollars.
+
+Table~\ref{tab:map} shows where each sub-question is answered.
+
+\begin{table}[H]
+\centering\small
+\caption{Location of each sub-question in the report and the notebooks.}\label{tab:map}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lll}
+\toprule
+Question & Report sections & Notebook \\
+\midrule
+Q1 (a) audit, (c) pipeline, (d) leakage & \ref{sec:audit}, \ref{sec:prep}, \ref{sec:leak} & \texttt{01\_data\_leakage.ipynb} \\
+Q1 (b) partitions, stratified vs.\ random & \ref{sec:splits}, \ref{sec:res-q1} & \texttt{01\_data\_leakage.ipynb} \\
+Q1 (e) audit table, protocol diagram, failure modes & \ref{sec:audit}, \ref{sec:splits}, \ref{sec:limits} & \texttt{01\_data\_leakage.ipynb} \\
+Q2 (a)--(d) & \ref{sec:methods}, \ref{sec:grids}, \ref{sec:res-q2} & \texttt{02\_classifiers.ipynb} \\
+Q2 (e) error analysis & \ref{sec:err-q2} & \texttt{02\_classifiers.ipynb} \\
+Q3 (a) audit & \ref{sec:audit-q3} & \texttt{03\_regression.ipynb} \\
+Q3 (b)--(e) & \ref{sec:res-q3}, \ref{sec:err-q3}, \ref{sec:test-q3} & \texttt{03\_regression.ipynb} \\
+Q4 (a)--(e) & \ref{sec:res-q4} & \texttt{04\_trees\_ensembles.ipynb} \\
+Q5 (a) CV comparison & \ref{sec:res-q5} & \texttt{05\_robustness\_selection.ipynb} \\
+Q5 (b), (c) robustness, bootstrap & \ref{sec:robust}, \ref{sec:boot} & \texttt{05\_robustness\_selection.ipynb} \\
+Q5 (d), (e) selection, test & \ref{sec:select}, \ref{sec:test} & \texttt{05\_robustness\_selection.ipynb} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+% =====================================================================================================
+\section{Data audit, preprocessing and leakage controls}
+% =====================================================================================================
+
+\subsection{Bank Marketing audit (Q1a)}\label{sec:audit}
+
+The audit is descriptive and uses the full file (41{,}188 rows); none of its statistics is used to fit
+a model. Before the split only row-wise recoding is applied: \texttt{'unknown'} in categorical columns
+and the sentinel \texttt{pdays = 999} (``not contacted before'') become missing values, and \texttt{y}
+becomes 0/1. Table~\ref{tab:audit-columns} is the column-level audit table required by Q1(e).
+
+\begin{table}[H]
+\centering
+\caption{Column-level audit of Bank Marketing (full file). \emph{missing\_\%} is after mapping the
+missing-value codes; \emph{IQR\_outliers} counts values outside
+$[Q_1-1.5\,\mathrm{IQR},\,Q_3+1.5\,\mathrm{IQR}]$.}
+\label{tab:audit-columns}
+\gentable{q1_audit_columns_report}
+\end{table}
+
+\paragraph{Class distribution and missing values.} The data has 36{,}548 \emph{no} and 4{,}640
+\emph{yes} rows (11.27\,\%), so the classes are imbalanced: a model that always says \emph{no} already
+gets 88.7\,\% accuracy. Many missing values are hidden behind the code \texttt{'unknown'}:
+\texttt{default} is unknown for 20.9\,\% of the clients, \texttt{education} for 4.2\,\% and
+\texttt{housing}/\texttt{loan} for 2.4\,\%. In total 10{,}700 rows have at least one missing value (not
+counting \texttt{pdays}). \texttt{pdays} is missing for 96.3\,\% of the rows because most clients were
+never contacted before, so here the missing value itself is useful information.
+
+\paragraph{Duplicates and anomalous values.} Only 12 rows are exact copies of another row. Without
+\texttt{duration}, 1{,}784 rows have a duplicate, and 542 rows have the same features as a row with the
+opposite label. No model can get all of these rows right, so there is a lower limit on the error.
+\texttt{campaign} (2{,}406 IQR outliers, up to 56 calls) and \texttt{previous} (5{,}625) are strongly
+right-skewed counts, but the values are realistic, so they are kept. \texttt{default = yes} appears only
+3 times, so the level \emph{yes} almost never occurs.
+
+\paragraph{Problematic predictors.} \texttt{duration} is the length of the call, so it is known only
+after the call has ended. It is strongly related to the label (median 449\,s for \emph{yes} and
+163.5\,s for \emph{no}, and every call with \texttt{duration = 0} is a \emph{no}). For this reason it is
+left out of all valid models and is used only in the leakage demonstration. The macro indicators carry
+almost the same information ($r(\texttt{emp.var.rate},\texttt{euribor3m}) = 0.972$,
+$r(\texttt{euribor3m},\texttt{nr.employed}) = 0.945$, $r(\texttt{emp.var.rate},\texttt{nr.employed}) =
+0.907$). They are monthly values, so they mainly tell the model in which period the call was made. The
+rows are sorted by date, and both the positive rate and \texttt{euribor3m} change a lot along the file
+(Figure~\ref{fig:drift}); Section~\ref{sec:res-q1} measures how much this matters.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{q1_temporal_drift}
+\caption{Positive rate and mean \texttt{euribor3m} along the chronological file order (20 blocks).}
+\label{fig:drift}
+\end{figure}
+
+\subsection{Ames audit (Q3a)}\label{sec:audit-q3}
+
+\paragraph{Missing data.} 19 columns contain missing values (7{,}829 cells). For 15 of them the data
+documentation states that NA means ``feature absent'' (no pool, no garage, \ldots). These NAs are
+recoded to the level \texttt{None} only when a row-wise condition confirms it (for example basement
+columns only when \texttt{TotalBsmtSF = 0}); the rule uses no fitted statistic and cannot leak. The 364
+genuinely missing cells that remain (\texttt{LotFrontage} 259, \texttt{GarageYrBlt} 81,
+\texttt{MasVnrType} 13, \ldots) are imputed inside the pipeline.
+
+\paragraph{Target distribution and outliers.} \texttt{SalePrice} is right-skewed (skewness 1.88, range
+\$34{,}900--\$755{,}000), whereas $\log(1+\texttt{SalePrice})$ is almost symmetric (skewness 0.12).
+All models except the dummy are therefore fitted on log-price, and errors are reported in dollars.
+61 prices lie above $Q_3 + 1.5\,\mathrm{IQR}$. The documentation warns about four houses with
+$\texttt{GrLivArea} > 4000$ sq ft, two of which sold for only \$160{,}000 and \$184{,}750 (partial sales
+of very large new houses; Figure~\ref{fig:q3-target}). No row is removed, because deleting outliers from
+evaluation data would make the reported error optimistic. All four houses fall into the training
+partition, so validation and test contain none of them.
+
+\paragraph{Highly correlated predictors.} Four numeric pairs have $|r| \ge 0.8$
+(\texttt{GarageCars}/\texttt{GarageArea} 0.88, \texttt{YearBuilt}/\texttt{GarageYrBlt} 0.83,
+\texttt{GrLivArea}/\texttt{TotRmsAbvGrd} 0.83, \texttt{TotalBsmtSF}/\texttt{1stFlrSF} 0.82), and four
+categorical pairs have a bias-corrected Cram\'er's $V \ge 0.7$. Two area identities hold exactly in all
+rows ($\texttt{TotalBsmtSF} = \texttt{BsmtFinSF1}+\texttt{BsmtFinSF2}+\texttt{BsmtUnfSF}$ and
+$\texttt{GrLivArea} = \texttt{1stFlrSF}+\texttt{2ndFlrSF}+\texttt{LowQualFinSF}$), which makes the OLS
+design rank-deficient (Section~\ref{sec:res-q3}).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}{0.58\linewidth}\includegraphics[width=\linewidth]{q3_target_distribution}\end{minipage}\hfill
+\begin{minipage}{0.4\linewidth}\includegraphics[width=\linewidth]{q3_outliers_grlivarea}\end{minipage}
+\caption{Left: \texttt{SalePrice} in dollars and on the log scale. Right: living area vs.\ price; the
+four houses above 4{,}000 sq ft are marked.}
+\label{fig:q3-target}
+\end{figure}
+
+\subsection{Leakage-safe preprocessing (Q1c)}\label{sec:prep}
+
+All fitted steps are defined in \texttt{src/preprocessing.py} as a \texttt{ColumnTransformer}, which is
+the first step of every model pipeline. Imputers, scalers, encoders and bin edges are therefore fitted
+only on the rows passed to \texttt{fit}: the training partition, or the training folds inside CV.
+Table~\ref{tab:prep} lists the three representations.
+
+\begin{table}[H]
+\centering
+\caption{Preprocessing by model family.}\label{tab:prep}
+\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lp{4.3cm}p{4.3cm}p{4.3cm}}
+\toprule
+Step & \texttt{linear} (LR, $k$-NN, Gaussian NB) & \texttt{binary} (Bernoulli NB) & \texttt{tree} (DT, RF, AdaBoost, GB) \\
+\midrule
+Numeric missing values & median + missing indicator & median; separate missing indicator for \texttt{pdays} & median + missing indicator \\
+Numeric transformation & \texttt{StandardScaler} & quantile bins $\rightarrow$ one-hot (edges from training rows) & none \\
+Categorical missing values & own level \texttt{"missing"} & own level \texttt{"missing"} & own level \texttt{"missing"} \\
+Categorical encoding & one-hot, unseen levels ignored & one-hot, unseen levels ignored & one-hot, unseen levels ignored \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+The transformations were chosen according to how each model uses its inputs. Logistic regression uses
+an $L_2$ penalty that treats all coefficients the same, so without scaling the penalty would depend on
+the unit of each feature (\texttt{nr.employed} is about 5{,}000, \texttt{euribor3m} only 1--5). $k$-NN
+uses distances, so an unscaled feature with a large range would dominate the distance. Gaussian NB fits a
+normal distribution to each feature per class. Scaling does not change its decisions, but the normal
+assumption does not fit one-hot columns and skewed counts well. That is why a binarised version for
+Bernoulli NB is also tested: each numeric feature is cut into quantile bins learned on the training rows
+and one-hot encoded. Trees only compare a feature with a threshold, so scaling does not change them; they
+get unscaled inputs, which also keeps the thresholds of the small tree in Section~\ref{sec:res-q4} in the
+original units.
+
+Missing categories get their own level instead of the most frequent value, because \texttt{'unknown'}
+is not random here (\texttt{default} is unknown for 20.9\,\% of the clients) and can carry information.
+For \texttt{pdays}, the median of the contacted clients is filled in, and a missing indicator keeps the
+information ``never contacted before''. Categories that were not seen in training become all-zero one-hot
+rows. Neither dataset contains text, so no vectoriser is needed. A check in the notebook confirms that
+the fitted imputer medians are equal to the medians of the training partition alone. For Ames the same
+code is used with \texttt{min\_frequency = 10}: levels that appear fewer than 10 times in the training
+rows, and unseen levels, are grouped into one \emph{infrequent} column.
+
+\subsection{Controlled leakage demonstration (Q1d)}\label{sec:leak}
+
+Three deliberately \textbf{INVALID} procedures are compared with their valid counterparts using 5-fold
+stratified CV on the training partition and a fixed logistic regression
+(\texttt{class\_weight="balanced"}, no tuning). The INVALID procedures are used only in this section and
+never for a model choice.
+
+\begin{table}[H]
+\centering
+\caption{Leakage demonstration (5-fold CV, mean $\pm$ sd). INVALID rows are for illustration only.}
+\label{tab:leak}
+\gentable{q1_leakage_demo_report}
+\end{table}
+
+\paragraph{L1: feature selection before CV.} The 5{,}000 candidate features are pure Gaussian noise, so
+the real ROC-AUC of any model is $0.5$. If the 20 ``best'' features are chosen on all training rows and CV
+is run afterwards, ROC-AUC becomes $0.795 \pm 0.033$ with 1{,}000 rows (L1a). The reason is that the
+selector has already seen the labels of the rows that are later used as validation folds. With 12{,}000
+rows (L1b) the effect is smaller ($0.601$), because chance correlations get weaker as $n$ grows. With the
+selector inside the pipeline the result is at chance level ($0.499 \pm 0.029$ for L1b). The valid L1a
+result is even below $0.5$ ($0.398 \pm 0.075$): with few rows, the selected features are the ones with the
+strongest chance link to the label in the training fold, and this link often reverses in the held-out
+fold.
+
+\paragraph{L2: preprocessing before CV.} Fitting imputation, scaling and encoding on all training rows
+before CV changes ROC-AUC by less than $10^{-4}$ ($0.7903$ in both cases). The leaked medians, means and
+standard deviations of 12{,}000 rows are almost the same in every fold, so the leak is very small here.
+With a small sample, rare categories or a target-based transformation it would matter more, and the
+procedure is still wrong in principle.
+
+\paragraph{L3: post-outcome feature.} Adding \texttt{duration} raises ROC-AUC from $0.790$ to $0.938$
+and Macro-F1 from $0.674$ to $0.755$. This gain is not real, because the call length is known only after
+the call. When the bank decides whom to call, this feature does not exist yet.
+
+The size of the effect depends on how much label information crosses the fold boundary: a lot when
+features are selected with the labels out of thousands of candidates (L1), almost nothing for statistics
+that do not use the label (L2), and the outcome itself for a post-outcome feature (L3).
+
+% =====================================================================================================
+\section{Methods and experimental design}\label{sec:methods}
+% =====================================================================================================
+
+\subsection{Partitions and sampling (Q1b)}\label{sec:splits}
+
+Before anything is fitted, the Bank Marketing data go through four steps: row-wise cleaning, removal of
+the 12 exact duplicates, a stratified subsample of 20{,}000 rows (seed 42), and a stratified 60/20/20
+split (seed 42). The resulting partitions contain 12{,}000 training rows (1{,}352 positives),
+4{,}000 validation rows (451 positives) and 4{,}000 test rows (450 positives), each with a positive rate
+of 11.3\,\%. The row ids are saved in \texttt{data/splits/bank\_splits.json} and read by every later
+notebook. The subsample is used so that the largest grid searches (up to 288 configurations $\times$ 5
+folds) run in minutes on a laptop. It is drawn once and is the same for Q1, Q2, Q4 and Q5, and no
+required comparison is skipped.
+
+Hyper-parameters are tuned with 5-fold CV inside the training partition. In this way every training row
+is used for both fitting and validation, and the spread across folds is visible. The validation
+partition is kept for steps that need labels but must not affect tuning: comparing models, error
+analysis, robustness and permutation importance. The test partition is not touched until Q5(e). For Ames
+the same 60/20/20 scheme gives 876/292/292 rows, stratified on price deciles so that each partition
+covers the whole price range. Figure~\ref{fig:protocol} is the experimental-protocol diagram required by
+Q1(e).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{q1_protocol_diagram}
+\caption{Experimental protocol of the classification study (Q1, Q2, Q4, Q5).}
+\label{fig:protocol}
+\end{figure}
+
+\subsection{Models}
+
+\begin{itemize}
+  \item \textbf{Q2:} majority-class \texttt{DummyClassifier}, logistic regression, Gaussian NB and
+        Bernoulli NB (the variant with the higher CV Macro-F1 becomes the finalised NB), $k$-NN.
+  \item \textbf{Q3:} \texttt{DummyRegressor} (mean), OLS, Ridge, Lasso, decision-tree regressor,
+        random-forest regressor (300 trees). All except the dummy are wrapped in a
+        \texttt{TransformedTargetRegressor} with $\log(1+y)$ and its inverse.
+  \item \textbf{Q4:} decision tree, random forest, AdaBoost with tree base learners, gradient boosting,
+        and the strongest non-tree model of Q2 (Bernoulli NB) as reference.
+  \item \textbf{Q5:} six frozen candidates from Q2 and Q4 (Table~\ref{tab:q5-cand}).
+\end{itemize}
+
+Logistic regression, the decision tree and the random forest handle class imbalance through
+\texttt{class\_weight}, which is tuned. AdaBoost and gradient boosting have no such argument, so their
+grid search is run twice, without and with balanced sample weights computed from the training labels,
+and the better run by CV Macro-F1 is kept.
+
+\subsection{Selection metrics}
+
+For classification the selection metric is Macro-F1, the unweighted mean of the F1 scores of
+\emph{yes} and \emph{no}. Unlike accuracy it cannot be maximised by predicting \emph{no} for every
+client (the dummy reaches 0.887 accuracy but only 0.470 Macro-F1), and unlike ROC-AUC it evaluates the
+decisions that would actually be made. ROC-AUC and PR-AUC (average precision) are reported as
+threshold-free measures. All decisions use the default threshold 0.5. For regression the selection
+metric is the RMSE of $\log(1+y)$ (RMSLE), the scale on which the models are fitted; dollar RMSE was
+rejected because a single training house dominates it (Section~\ref{sec:res-q3}). MAE, RMSE and $R^2$
+in dollars are reported for all regression models.
+
+% =====================================================================================================
+\section{Validation scheme, tuning grids, seeds and computing environment}\label{sec:grids}
+% =====================================================================================================
+
+\paragraph{Validation scheme and seeds.} Classification uses \texttt{StratifiedKFold(5, shuffle=True,
+random\_state=42)} on the training partition with identical folds for every model; regression uses
+\texttt{KFold(5, shuffle=True, random\_state=42)}. \texttt{GridSearchCV} refits the best configuration on
+the full training partition. Standard deviations across folds are sample standard deviations
+(ddof\,=\,1). One global seed, \texttt{SEED = 42} in \texttt{src/config.py}, controls the subsample, the
+splits, the CV folds, every \texttt{random\_state}, the noise in the leakage demonstration, the
+corruptions in Q5 and all bootstrap resamples.
+
+\paragraph{Search spaces.} Tables~\ref{tab:q2-grid} and~\ref{tab:q34-grid} list every grid.
+
+\begin{table}[H]
+\centering
+\caption{Q2 search spaces (selection metric: CV Macro-F1).}\label{tab:q2-grid}
+\gentable{q2_search_space}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Q3 and Q4 search spaces (selection metric: CV RMSLE for Q3, CV Macro-F1 for Q4).}\label{tab:q34-grid}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lp{11.5cm}}
+\toprule
+Model & Search space \\
+\midrule
+Ridge (Q3) & $\alpha \in$ 30 values log-spaced in $[10^{-2}, 10^{3.5}]$ \\
+Lasso (Q3) & $\alpha \in$ 30 values log-spaced in $[10^{-5}, 10^{-0.5}]$ \\
+Decision tree (Q3) & \texttt{max\_depth} $\in \{1,\ldots,20\}$ (validation curve) \\
+Random forest (Q3) & \texttt{max\_features} $\in \{0.2, 0.33, 0.6, 1.0\}$; \texttt{min\_samples\_leaf} $\in \{1, 3\}$; \texttt{max\_depth} $\in \{10, 15, 20, \text{None}\}$; 300 trees \\
+Polynomial (Q3c) & degree $\in \{1,2,3,4\}$ on \texttt{OverallQual}, \texttt{GrLivArea}, \texttt{TotalBsmtSF}, \texttt{YearBuilt} \\
+Decision tree (Q4) & \texttt{criterion} $\in$ \{gini, entropy\}; \texttt{max\_depth} $\in \{3,5,7,10,15,\text{None}\}$; \texttt{min\_samples\_leaf} $\in \{1,5,20,50\}$; \texttt{ccp\_alpha} $\in \{0, 10^{-4}, 10^{-3}\}$; \texttt{class\_weight} $\in$ \{None, balanced\} (288 configs) \\
+Random forest (Q4) & \texttt{n\_estimators} $\in \{100,300\}$; \texttt{max\_depth} $\in \{5,10,20,\text{None}\}$; \texttt{max\_features} $\in \{0.06, \sqrt{p}, 0.3, 0.6\}$; \texttt{min\_samples\_leaf} $\in \{1,3,5,10\}$; \texttt{class\_weight} $\in$ \{None, balanced\_subsample\} (256 configs) \\
+AdaBoost (Q4) & \texttt{n\_estimators} $\in \{50,100,300\}$; \texttt{learning\_rate} $\in \{0.05,0.1,0.5\}$; base-tree depth $\in \{1,2\}$; $\times$ \{unweighted, balanced weights\} \\
+Gradient boosting (Q4) & \texttt{n\_estimators} $\in \{300,600\}$; \texttt{learning\_rate} $\in \{0.01,0.03,0.1\}$; \texttt{max\_depth} $\in \{1,2,3\}$; $\times$ \{unweighted, balanced weights\} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\paragraph{Computing environment.} All results were produced on one laptop: macOS 26.5 on Apple
+silicon (arm64, 12 CPU cores), Python 3.12.15, numpy 2.2.6, pandas 2.3.3, scikit-learn 1.7.2,
+scipy 1.16.3, matplotlib 3.10.7, seaborn 0.13.2 and imbalanced-learn 0.14.0
+(\texttt{report/tables/environment.csv}). Timings in Q4 and Q5 are single-core (\texttt{n\_jobs = 1}),
+median of three runs. The longest searches were the Q4 random forest (256 configurations, 170\,s) and
+the Q2 $k$-NN grid (25\,s); running all five notebooks takes a few minutes.
+
+% =====================================================================================================
+\section{Results and interpretation}
+% =====================================================================================================
+
+\subsection{Q1: stratified vs.\ random sampling and temporal validity}\label{sec:res-q1}
+
+The 60/20/20 split was repeated with 500 seeds, with and without \texttt{stratify=y}, on subsets of
+different sizes. Table~\ref{tab:strat} reports the largest deviation (in percentage points) of a
+partition's positive rate from that of the whole set.
+
+\begin{table}[H]
+\centering
+\caption{Class-proportion deviation over 500 split seeds.}\label{tab:strat}
+\gentable{q1_stratified_vs_random}
+\end{table}
+
+With 20{,}000 rows random sampling is already quite close (mean 0.51\,pp, worst 1.59\,pp), and
+stratification removes almost all of the deviation (0.015\,pp, the rounding limit). The difference grows
+as the data get smaller. With $n = 200$ (23 positives), random splits are off by 5.0\,pp on average and by
+up to 13.5\,pp. With $n = 60$ (7 positives), 36.8\,\% of the random splits leave the validation or test
+partition without a single positive example, so recall and PR-AUC cannot be computed. This never happens
+with stratified splits.
+
+Stratification also has limits. It needs at least two members per class, and \texttt{train\_test\_split}
+fails when there is only one positive example. It balances only $y$, not the other columns: the 3 clients
+with \texttt{default = yes} fall 0/0/1 into train/validation/test, and the 91 December calls of the
+subsample fall 60/21/10. Neither random nor stratified sampling respects time or groups. A chronological
+60/20/20 split of the same 20{,}000 rows gives positive rates of 4.9\,\%, 11.3\,\% and 30.3\,\% instead
+of 11.3\,\% everywhere, and the mean \texttt{euribor3m} drops from 4.90 to 1.03. Finally, near-duplicates
+end up in different partitions: 115 validation rows (2.9\,\%) and 107 test rows (2.7\,\%) have a training
+row with exactly the same features, which gives a small advantage to models that memorise, such as
+$k$-NN.
+
+\paragraph{Temporal validity check.} When the training partition is sorted by date and the fixed
+logistic regression is evaluated with forward-chaining CV (train on the past, test on the next block),
+the mean ROC-AUC is only $0.565$, compared with $0.785$ for random stratified splits of the same sizes.
+In the early folds no training client had been contacted before, so the strong
+\texttt{pdays}/\texttt{poutcome} signal cannot be learned, and the positive rate of the next block
+(4--35\,\%) is very different from the past. So all results in this report estimate performance for
+clients from the same 2008--2010 period, not for future campaigns (Section~\ref{sec:limits}).
+
+\subsection{Q2: classification algorithms}\label{sec:res-q2}
+
+\paragraph{Tuning (Q2b).} Two hyper-parameters are tuned for logistic regression (\texttt{C},
+\texttt{class\_weight}), Bernoulli NB (smoothing \texttt{alpha} and the number of bins, a representation
+choice) and $k$-NN (\texttt{n\_neighbors}, \texttt{weights}, and the metric \texttt{p}). Gaussian NB has a
+single numerical parameter (\texttt{var\_smoothing}); its second comparison is the controlled
+representation choice between Gaussian (continuous) and Bernoulli (binarised) NB under the same CV
+protocol. Bernoulli NB won ($0.697$ vs.\ $0.676$) and is the finalised NB model.
+
+\begin{table}[H]
+\centering
+\caption{Best configuration per model (5-fold CV on the training partition, mean $\pm$ sd).}
+\label{tab:q2-cv}
+\gentable{q2_cv_best}
+\end{table}
+
+Logistic regression gains about $0.015$ Macro-F1 from \texttt{class\_weight="balanced"} and is flat in
+\texttt{C} above $0.1$. Bernoulli NB improves monotonically with the number of bins ($0.661$ with 5 bins,
+$0.695$ with 300, $0.697$ with 500 at $\alpha = 20$), so the optimum lies at the edge of the grid. The
+$k$-NN training score of $0.996$ does not indicate overfitting in the usual sense: with
+\texttt{weights="distance"} each training point is its own nearest neighbour.
+
+\paragraph{Validation metrics (Q2c).} Tables~\ref{tab:q2-val} and~\ref{tab:q2-perclass} and
+Figure~\ref{fig:q2-cm} report the finalised models on the validation partition.
+
+\begin{table}[H]
+\centering
+\caption{Finalised Q2 models on the validation partition; 95\,\% percentile bootstrap interval for
+Macro-F1 (2{,}000 resamples of validation clients).}\label{tab:q2-val}
+\gentable{q2_val_metrics}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Per-class precision, recall and F1 on validation.}\label{tab:q2-perclass}
+\gentable{q2_val_per_class}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{q2_confusion_matrices}
+\caption{Validation confusion matrices.}
+\label{fig:q2-cm}
+\end{figure}
+
+Bernoulli NB has the best Macro-F1 ($0.677$). Logistic regression has the best ROC-AUC and PR-AUC
+($0.774$, $0.428$) and the highest recall of \emph{yes} ($0.623$). $k$-NN has the highest accuracy
+($0.894$). The bootstrap intervals of the three non-dummy models overlap a lot, so their order on
+4{,}000 validation rows is not certain.
+
+\paragraph{Which measure is most useful?} With only 11\,\% positives, accuracy is the least useful
+measure here. The dummy already scores $0.887$, and $k$-NN looks best ($0.894$) although it finds only
+27.7\,\% of the subscribers. For the bank the two errors do not cost the same: a missed subscriber is
+lost income, while a false alarm is only one wasted call. The measure therefore has to pay attention to
+the minority class. Macro-F1 is used for selection because it rewards correct decisions on both classes at
+the threshold that is actually used. Among the threshold-free measures PR-AUC is the most informative,
+because it shows how well the \emph{yes} class is ranked and its baseline is the prevalence (0.113)
+instead of 0.5. ROC-AUC reacts less to the minority class.
+
+\paragraph{Class imbalance (Q2d).} Two controlled interventions each change one factor
+(Table~\ref{tab:q2-imb}).
+
+\begin{table}[H]
+\centering
+\caption{Controlled imbalance interventions (CV on training, metrics on validation).}
+\label{tab:q2-imb}
+\gentable{q2_imbalance_interventions}
+\end{table}
+
+Balanced class weights for logistic regression (I1) raise the recall of \emph{yes} from $0.244$ to
+$0.623$, while precision drops from $0.632$ to $0.341$. Macro-F1 improves ($0.649 \rightarrow 0.667$)
+even though accuracy goes down from $0.899$ to $0.822$. Random oversampling of the training data for
+$k$-NN (I2; the training classes become 10{,}648/10{,}648 and the validation data are not changed) raises
+recall from $0.277$ to $0.643$, but precision falls to $0.230$ and Macro-F1 gets worse ($0.657
+\rightarrow 0.579$): the copied minority points become neighbours of many majority points. Another option
+is to move the threshold instead of changing the weights: on out-of-fold training predictions of the
+unweighted logistic regression, Macro-F1 rises from $0.659$ at threshold $0.5$ to $0.709$ at $0.24$
+(repository figure \texttt{q2\_threshold\_sweep}).
+
+\paragraph{Can accuracy conceal failures?} Yes. The most accurate model ($k$-NN, $0.894$) misses 326 of
+451 subscribers, and the dummy misses all of them with $0.887$ accuracy. I1 lowers accuracy by 7.7\,pp
+but finds more than twice as many subscribers (110 $\rightarrow$ 281). Choosing by accuracy would pick
+the model that fails at what the bank actually wants.
+
+\subsection{Q3: regression, regularisation and generalisation}\label{sec:res-q3}
+
+\paragraph{Model comparison (Q3b, Q3e metrics).} Table~\ref{tab:q3-comp} compares the six models.
+
+\begin{table}[H]
+\centering
+\caption{Regression models: CV on training (selection metric RMSLE) and validation metrics in
+dollars.}\label{tab:q3-comp}
+\gentable{q3_model_comparison_report}
+\end{table}
+
+All models are much better than the mean predictor (validation RMSE \$78{,}734). On validation, Ridge,
+Lasso and the random forest are almost equal (RMSE \$26{,}981--\$27{,}756, $R^2$ 0.876--0.883), and the
+single tree is clearly worse (\$42{,}176). The random forest has the lowest CV RMSLE ($0.141$), so it is
+the selected regressor. In dollars, its validation MAE of \$17{,}343 means that the price of a typical
+house is off by about 10\,\% of the median price (\$163{,}000). RMSE (\$27{,}600) is clearly larger than
+MAE because squaring gives a few large errors much more weight. $R^2 = 0.877$ means that the model
+explains about 88\,\% of the price variance of the validation houses.
+
+\paragraph{Why the CV and validation numbers of the linear models disagree.} For the linear models CV and
+validation look very different: CV $R^2$ is only 0.14--0.35 with a CV dollar-RMSE spread of
+$\pm\$46{,}000$--$50{,}000$, but validation $R^2$ is 0.86--0.88. The cause is a single training house
+(row 1298: 5{,}642 sq ft, 63{,}887 sq ft lot, partial sale for \$160{,}000). When it is in a CV
+validation fold, the linear model on the log scale has to extrapolate far outside the training range, and
+after $\exp$ it predicts about \$1.9--2.1 million, an error of \$1.72 million for Ridge with
+$\alpha = 1$. Without the two largest errors, the out-of-fold RMSE of Ridge drops from \$66{,}981 to
+\$30{,}058 (repository table \texttt{q3\_selection\_metric\_sensitivity}). The validation partition has
+no house above 4{,}000 sq ft. This is why RMSLE, which this house does not dominate, is the selection
+metric, and why the trees, which cannot extrapolate, have a much better CV dollar-RMSE.
+
+\paragraph{Under- and overfitting (Q3c).} Figure~\ref{fig:q3-curves} shows three complexity and
+learning curves.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{q3_complexity_learning_curves}
+\caption{Training vs.\ validation-fold RMSLE. C1: tree depth; C2: polynomial degree on four
+predictors; C3: learning curves for tuned Ridge and random forest.}
+\label{fig:q3-curves}
+\end{figure}
+
+For tree depth (C1), training and validation error are both high and equal at depth 1 ($0.283$ /
+$0.284$), which is a sign of high bias (underfitting). After that, training error goes almost to 0
+(0.0008 at depth 20), while validation error is lowest at depth 7 ($0.196$) and then rises slightly
+($\approx 0.21$). Beyond depth 7 the extra splits fit the noise of the training folds, so variance takes
+over (overfitting). For polynomial degree (C2), degrees 1 and 2 generalise well (validation RMSLE
+$0.187$, $0.185$). Degrees 3 and 4 lower the training error further ($0.147$, $0.138$), but validation
+error explodes ($0.348 \pm 0.290$, $0.713 \pm 0.843$) and the dollar RMSE of degree 4 reaches
+$10^{17}$: the high-order terms become extreme for unusual houses, and $\exp$ turns them into impossible
+prices. In the learning curves (C3), the Ridge training error goes up (0.082 $\rightarrow$ 0.112) and its
+validation error goes down (0.171 $\rightarrow$ 0.155) as the training set grows. The remaining gap of
+about 0.04 shows moderate variance, so more data would still help a little. The random forest has a lower
+validation error at every size (0.141 with 700 rows) but a large gap to its training error (0.054): it
+has low bias and higher variance, and averaging over many trees keeps this variance under control.
+
+\paragraph{Ridge vs.\ Lasso, shrinkage and sparsity (Q3d).} CV selects $\alpha = 25.9$ for Ridge (CV
+RMSLE 0.155) and $\alpha = 0.00104$ for Lasso (0.151). Coefficients refer to standardised predictors and
+log-price, so a coefficient $b$ corresponds to roughly a $100b$\,\% price change per standard deviation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{q3_ridge_lasso_paths}
+\caption{Top: CV error vs.\ $\alpha$. Bottom: coefficient paths; the correlated predictors are
+highlighted.}
+\label{fig:q3-paths}
+\end{figure}
+
+Ridge shrinks the coefficients smoothly towards zero, but none of them becomes exactly zero (260 of 261
+are non-zero at every $\alpha$; the last one belongs to \texttt{Utilities = AllPub}, which is constant in
+the training rows). Lasso sets coefficients exactly to zero: at the chosen $\alpha$ only 92 of 261 are
+non-zero, and the number keeps falling as $\alpha$ grows, so Lasso also does feature selection. Because of
+the two area identities and the one-hot blocks, the OLS design has rank 207 out of 262 columns, and 232
+coefficients cannot be identified. OLS returns the minimum-norm solution, while Ridge has a unique
+solution for every $\alpha > 0$.
+
+The two penalties handle highly correlated predictors differently. Ridge splits the effect between them
+(\texttt{GarageCars} 0.043, \texttt{GarageArea} 0.005), while Lasso tends to keep one and drop the other
+(\texttt{GarageArea}, \texttt{TotalBsmtSF}, \texttt{1stFlrSF} and \texttt{GarageYrBlt} are exactly 0).
+Over 100 bootstrap resamples of the training set, the choice of which one Lasso drops is not stable:
+\texttt{1stFlrSF} is zero in 91\,\%, \texttt{GarageYrBlt} in 48\,\%, \texttt{TotalBsmtSF} in 37\,\% and
+\texttt{GarageArea} in 24\,\% of the resamples, and the kept coefficient varies more (\texttt{GrLivArea}:
+sd 0.028 for Lasso vs.\ 0.012 for Ridge). In short, Ridge gives more stable coefficients, and Lasso gives
+a smaller but less stable model.
+
+\subsection{Q4: decision trees, bagging and boosting}\label{sec:res-q4}
+
+Table~\ref{tab:q4-comp} summarises the four tree models and the Q2 reference.
+
+\begin{table}[H]
+\centering
+\caption{Q4 models: CV Macro-F1 (training), validation metrics, single-core training and inference
+time (4{,}000 validation rows).}\label{tab:q4-comp}
+\gentable{q4_comparison}
+\end{table}
+
+\paragraph{Single tree (Q4b).} The best tree uses Gini, \texttt{max\_depth = 5},
+\texttt{min\_samples\_leaf = 1}, no pruning and balanced class weights (CV $0.6905 \pm 0.0088$). The
+best entropy tree reaches $0.6882 \pm 0.0109$ (depth 5, \texttt{ccp\_alpha} $= 10^{-3}$). The difference
+($0.002$) is much smaller than one fold standard deviation, so Gini and entropy work practically the same
+here. This is expected, because both measures usually choose similar splits. Depth matters most: CV
+Macro-F1 is highest at depth 5 and drops for deeper trees, to about 0.67 (Gini) and 0.65 (entropy)
+without a depth limit (Figure~\ref{fig:q4-dt}). For deep trees the best settings use large leaves or
+pruning, so these can replace a depth limit; this is also why the training score in the figure does not
+keep rising.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{q4_dt_depth_criterion}
+\caption{Decision tree: CV and training Macro-F1 vs.\ depth for Gini and entropy (best over the other
+parameters).}
+\label{fig:q4-dt}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{q4_small_tree}
+\caption{A depth-3 tree (Gini, balanced class weights) used for interpretation. Thresholds are in
+original units.}
+\label{fig:q4-small}
+\end{figure}
+
+Three decision paths of the small tree in Figure~\ref{fig:q4-small} (supports from repository table
+\texttt{q4\_small\_tree\_paths}):
+\begin{enumerate}
+  \item $\texttt{nr.employed} \le 5087.7$, \texttt{pdays} known and $\le 18.5$ days $\Rightarrow$
+        \emph{yes}: 370 training clients with a 71.6\,\% subscription rate (66.9\,\% on 118 validation
+        clients). Clients reached in a recent earlier campaign during the period of low employment and
+        low interest rates are the best prospects.
+  \item $\texttt{nr.employed} \le 5087.7$, \texttt{pdays} missing, \texttt{contact = cellular}
+        $\Rightarrow$ \emph{yes}: 38.5\,\% on 904 training clients (35.4\,\% on validation). Even new
+        clients subscribe three times more often than average in this period.
+  \item $\texttt{nr.employed} > 5087.7$, $\texttt{cons.conf.idx} > -46.6$, $\texttt{cons.price.idx} \le
+        94$ $\Rightarrow$ \emph{no}: the largest leaf (6{,}185 training clients) with only 6.8\,\%
+        \emph{yes} (6.5\,\% on validation). In the high-rate, high-employment period most calls fail.
+\end{enumerate}
+The root split on \texttt{nr.employed} separates the calendar periods (Section~\ref{sec:audit}): the
+tree first decides when the call was made and only then looks at the client. For each large leaf the
+training and validation rates are within a few points of each other, so these rules also hold for new
+clients from the same period.
+
+\paragraph{Random forest (Q4c).} The best forest has 300 trees, unlimited depth,
+\texttt{max\_features} $=\sqrt{p}$ (7 of 62 columns), \texttt{min\_samples\_leaf} $= 3$ and
+\texttt{class\_weight="balanced\_subsample"} (CV $0.7151 \pm 0.0114$, the best of all classifiers).
+Figure~\ref{fig:q4-rf} varies one factor at a time around this optimum.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{q4_rf_curves}
+\caption{Random forest, one factor at a time around the CV optimum: training vs.\ validation
+Macro-F1.}
+\label{fig:q4-rf}
+\end{figure}
+
+Validation Macro-F1 goes up from $0.675$ with 5 trees to about $0.70$ at 50 trees and then stays flat
+($0.697$--$0.701$ up to 400): more trees lower the variance of the average and do not cause overfitting.
+Shallow forests underfit (depth 2: $0.642$ training, $0.636$ validation). Validation is best at depth 15
+($0.706$); deeper trees push the training score up to $0.838$, but validation stays at $\approx 0.70$.
+Each fully grown tree overfits, but averaging removes most of that variance. When \texttt{max\_features}
+grows from 0.05 to 1.0, the training score rises from $0.763$ to $0.944$, while validation is best at 0.2
+($0.708$) and falls to $0.685$ at 1.0 (plain bagging).
+
+The variance of the average of $B$ trees, each with variance $\sigma^2$ and pairwise correlation $\rho$,
+is $\rho\sigma^2 + (1-\rho)\sigma^2/B$. Bootstrap samples make the trees different and shrink the second
+term, and random feature subsets are meant to lower $\rho$. Averaging helps a lot here: single trees
+reach a validation ROC-AUC of only $0.66$--$0.71$, the forests $0.77$--$0.78$. However, the measured
+correlation between the trees' validation probabilities goes down slightly as \texttt{max\_features}
+grows ($0.397$ at 0.05, $0.336$ at 1.0; repository table \texttt{q4\_rf\_tree\_correlation}), which is
+the opposite of the textbook expectation. A possible reason: with very few features the trees keep using
+the same few strong period variables, while with all features each deep tree overfits its own bootstrap
+sample in its own way, which lowers the correlation but makes each tree worse (single-tree AUC $0.705
+\rightarrow 0.663$). The best forest is in between (\texttt{sqrt}: forest AUC $0.784$).
+
+\paragraph{Boosting (Q4d).} Both boosting models improved substantially with balanced sample weights
+(AdaBoost CV $0.632 \rightarrow 0.701$, gradient boosting $0.662 \rightarrow 0.682$). The selected
+settings are AdaBoost with stumps, 100 estimators and learning rate $0.05$, and gradient boosting with
+depth-3 trees, 600 estimators and learning rate $0.01$. Figure~\ref{fig:q4-boost} plots performance
+against the number of stages.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{q4_boosting_stages}
+\caption{Macro-F1 vs.\ number of boosting stages for three learning rates.}
+\label{fig:q4-boost}
+\end{figure}
+
+The learning rate scales how much each stage adds, so a smaller rate needs more stages. In the AdaBoost
+grid, (rate 0.05, 100 stages) and (rate 0.1, 50 stages) give exactly the same CV score ($0.7014$).
+Gradient boosting with rate 0.01 is still improving slowly at the end of the grid (validation Macro-F1
+$0.672$ at 300, $0.675$ at 600 and $0.677$ at 800 stages), while higher rates reach their plateau much
+earlier.
+
+The two kinds of ensembles reduce different parts of the error. In the random forest each tree is
+trained independently on a bootstrap sample, so adding trees only reduces variance: the validation
+log-loss falls from $1.01$ (one tree) to $0.353$ at 100 trees and then stays the same (repository figure
+\texttt{q4\_bagging\_vs\_boosting}). Boosting trains each new learner on the mistakes of the current
+ensemble (re-weighted examples in AdaBoost, negative gradients of the log-loss in gradient boosting), so
+it mainly reduces bias. The validation ROC-AUC of gradient boosting climbs from $0.749$ (1 stage) to
+$0.779$ (800 stages), while its training AUC rises faster ($0.834$), which is the start of overfitting if
+more stages were added. The log-loss of AdaBoost gets worse with more stages ($0.398 \rightarrow 0.581$)
+even though its AUC improves: its scores are not real probabilities, and with the balanced weights they
+move away from calibrated probabilities while the ranking still gets better.
+
+\paragraph{Comparison and feature importance (Q4e).} The random forest is the best model on CV and
+validation Macro-F1 ($0.715$ / $0.700$) and also has the best validation ROC-AUC ($0.781$) and PR-AUC
+($0.437$); it takes 1.4\,s to train and 0.07\,s to score 4{,}000 rows on one core. Gradient boosting is
+the slowest to train (5.7\,s) and is not better in Macro-F1. The single tree and Bernoulli NB train in
+0.03--0.04\,s and are only 0.02--0.03 Macro-F1 behind the forest. Accuracy gives the same leader (forest
+$0.869$, AdaBoost $0.864$) but a different last place: gradient boosting has the lowest accuracy
+($0.830$), because its balanced weights give up some majority-class accuracy to find more \emph{yes}
+clients. At prediction time the single tree is the fastest (0.005\,s for 4{,}000 rows). The built-in (impurity)
+importance was compared with permutation importance on the validation partition (drop in Macro-F1, 10
+repeats, Figure~\ref{fig:q4-imp}). Both agree that a period indicator is the most important feature for
+every model (\texttt{nr.employed}, and \texttt{euribor3m} for the random forest). Below it the rankings
+differ between models, with the other macro indicators (\texttt{euribor3m}, \texttt{cons.conf.idx}) and
+\texttt{pdays} near the top.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.85\linewidth]{q4_feature_importance}
+\caption{Built-in importance (aggregated to the 19 original columns) vs.\ permutation importance on
+validation.}
+\label{fig:q4-imp}
+\end{figure}
+
+\paragraph{Two cases in which feature importance is misleading.} First, correlated features share or
+hide each other's importance. Permuting \texttt{emp.var.rate}, \texttt{euribor3m} and
+\texttt{nr.employed} one at a time costs the random forest only $0.005$, $0.010$ and $0.009$ Macro-F1
+(sum $0.024$), because when one of them is shuffled the model can still use the other two. Permuting the
+three together (same row order) costs $0.151$, six times the sum (gradient boosting: $0.093$ vs.\
+$0.119$). Looking only at single-feature importance, one would wrongly conclude that the macro indicators
+matter little. Second, impurity importance prefers features with many possible split points. A
+pure-noise numeric column added to a test copy of the forest gets the second-highest built-in importance
+(0.091, ahead of \texttt{nr.employed}), while its permutation importance on validation is almost zero
+(0.003, rank 8). The same bias pushes \texttt{age} up (rank 4 built-in, rank 15 by permutation). Also,
+importance describes the model, not cause and effect: the top features stand for the calendar period, so
+``\texttt{nr.employed} is important'' mostly means ``the period of the call is important''.
+
+\subsection{Q5(a): cross-validation comparison of the finalised candidates}\label{sec:res-q5}
+
+The six candidates were frozen with the hyper-parameters in Table~\ref{tab:q5-cand} and compared on the
+same five CV folds (Table~\ref{tab:q5-cv}).
+
+\begin{table}[H]
+\centering
+\caption{Frozen candidates for Q5.}\label{tab:q5-cand}
+\gentable{q5_candidates}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{5-fold CV (same folds for all models): mean and standard deviation.}\label{tab:q5-cv}
+\gentable{q5_cv_summary}
+\end{table}
+
+The random forest has the highest mean CV Macro-F1 ($0.715$) and also the largest fold-to-fold spread
+($0.011$). Gradient boosting has the best CV ROC-AUC and PR-AUC ($0.797$, $0.471$) but only the fifth
+Macro-F1, because at threshold 0.5 its balanced weights trade too much precision for recall. The range
+between the candidates (0.674--0.715) spans only a few fold standard deviations, so differences are
+tested on paired predictions in Section~\ref{sec:boot}.
+
+% =====================================================================================================
+\section{Error analysis, robustness, uncertainty and limitations}
+% =====================================================================================================
+
+\subsection{Q2(e): error analysis on validation examples}\label{sec:err-q2}
+
+The model for the error analysis was fixed in advance as the non-dummy Q2 model with the highest CV
+Macro-F1, which is Bernoulli NB. However, its probabilities are almost always extreme: 83.9\,\% of its
+validation predictions are below 0.01 or above 0.99, and its log-loss ($1.118$) is twice that of logistic
+regression (repository table and figure \texttt{q2\_calibration}). The reason is the independence
+assumption: the binarised period features (five macro indicators and the month, which all describe the
+same period) are counted as independent evidence, so their effect is multiplied. As a result, the ``most
+confident errors'' of Bernoulli NB do not tell much. The runner-up, logistic regression, which gives more
+graded probabilities, is therefore analysed as well, mainly through a random seeded sample of 10 false
+negatives and 10 false positives (Table~\ref{tab:q2-err}). No test labels were used.
+
+\begin{table}[H]
+\centering
+\caption{Random sample of 10 false negatives and 10 false positives of logistic regression
+(validation).}\label{tab:q2-err}
+\gentable{q2_error_examples_secondary_report}
+\end{table}
+
+\paragraph{Error patterns.} The errors fall into four groups.
+\begin{enumerate}
+  \item \emph{Subscribers in the high-rate period are missed.} All 10 random false negatives were never
+        contacted before (\texttt{poutcome = nonexistent}), and 7 of them were called when
+        \texttt{euribor3m} was about 4--5 (2008--2009). In the segment \texttt{euribor3m} $\in (4, 6]$
+        (2{,}690 validation rows, 5.0\,\% \emph{yes}) Bernoulli NB misses 100\,\% and logistic
+        regression 97\,\% of the subscribers (repository table \texttt{q2\_error\_by\_segment}). Nothing
+        in the features separates these subscribers from the 95\,\% non-subscribers of the same period.
+        Landline contacts and May calls show the same effect: Bernoulli NB / logistic regression miss
+        79.8\,\% / 73.8\,\% of the subscribers reached by landline against 39.2\,\% / 29.4\,\% by
+        mobile, and 82.1\,\% / 72.6\,\% in May, the month with the most calls and only 7.0\,\%
+        \emph{yes}.
+  \item \emph{False alarms in the low-rate period and for earlier successes.} 9 of the 10 random false
+        positives were called on a mobile phone, and all 10 in the low-rate period (\texttt{euribor3m}
+        $< 1.5$). Two had \texttt{poutcome = success}: in that segment (131 validation clients, 65.6\,\%
+        \emph{yes}) both models predict \emph{yes} for (almost) everyone, so the 34\,\% who do not
+        subscribe all become false alarms (45 for logistic regression, 44 for Bernoulli NB). Clients
+        over 65 and calls in March, September, October and December behave almost the same way.
+  \item \emph{Shared errors show the limits of the data.} 253 validation rows are wrong for all three
+        models, 169 of them subscribers (37.5\,\% of all subscribers). These hard subscribers look like
+        group 1 (median \texttt{euribor3m} 4.86, never contacted; repository table
+        \texttt{q2\_difficulty\_profile}), while the 121 subscribers that every model finds have median
+        \texttt{euribor3m} 0.81, and 69\,\% of them were contacted before.
+  \item \emph{Model-specific errors come from the model assumptions.} Only logistic regression makes
+        177 extra false alarms, because its balanced weights move the effective threshold; only Bernoulli
+        NB misses 41 subscribers that logistic regression finds, because it is overconfident. Conflicting
+        labels between identical rows explain almost none of the errors: only 115 validation rows have a
+        training row with the same features, and fewer than 0.6\,\% of the errors of either model have
+        such a twin with the opposite label.
+\end{enumerate}
+
+\paragraph{Improvements (without looking at test labels).} The decision threshold could be tuned on
+out-of-fold training predictions instead of being fixed at 0.5 (Macro-F1 $0.659 \rightarrow 0.709$ for
+the unweighted logistic regression in Q2d). For Naive Bayes, the repeated period features could be merged
+into one macro feature so that the same information is not counted many times, and its scores could be
+calibrated, for example with isotonic regression inside CV. Interactions between the period and the
+client or contact features (\texttt{contact}$\times$period, \texttt{campaign}$\times$period) would let a
+model learn who subscribes inside the high-rate period instead of predicting \emph{no} for all of it.
+Clients with \texttt{poutcome = success} need more detail (time since the last contact,
+\texttt{previous}), since a third of them still say no. Finally, the shared errors show that the current
+features cannot find the hard subscribers; information about the client's financial situation would be
+needed.
+
+\subsection{Q3(e): residual analysis}\label{sec:err-q3}
+
+Figure~\ref{fig:q3-res} shows predicted against actual prices and residuals against predictions for
+the selected random forest and for Ridge.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{q3_residual_plots}
+\caption{Predicted vs.\ actual and residuals vs.\ predicted (validation) for the selected random forest
+and for Ridge; the five largest residuals are circled.}
+\label{fig:q3-res}
+\end{figure}
+
+\paragraph{The five largest residuals} of the random forest (residual = actual $-$ predicted; repository
+table \texttt{q3\_largest\_residuals}):
+\begin{enumerate}
+  \item Row 898: \$611{,}657 actual, \$409{,}066 predicted ($+\$202{,}591$, 33\,\%), a new house sold
+        in 2009 (partial sale) in NridgHt, the most expensive neighbourhood, \texttt{OverallQual} 9.
+  \item Row 496: \$430{,}000 vs.\ \$304{,}462 ($+\$125{,}538$), a large (3{,}228 sq ft) high-quality
+        house in NoRidge.
+  \item Row 632: \$82{,}500 vs.\ \$180{,}991 ($-\$98{,}491$, 119\,\%), an ordinary 1977 house sold
+        under \texttt{SaleCondition = Family}, i.e.\ not at market value.
+  \item Row 774: \$395{,}000 vs.\ \$304{,}930 ($+\$90{,}070$), a new house, partial sale, NridgHt.
+  \item Row 112: \$383{,}970 vs.\ \$304{,}739 ($+\$79{,}231$), a new house, partial sale, CollgCr.
+\end{enumerate}
+
+\paragraph{What the residual patterns suggest.} Four of the five largest residuals are expensive houses
+whose price is predicted too low. By price quintile, the mean residual goes from $-\$13{,}695$ (cheapest
+fifth) to $+\$27{,}700$ (most expensive fifth; repository table \texttt{q3\_residuals\_by\_group}). A
+random forest predicts the average price of similar training houses in a leaf and cannot go beyond their
+range, so very high and very low prices are pulled towards the middle, and the residual plot fans out to
+the right: errors grow with price. New houses are a second pattern. Partial sales (new houses sold before
+they were finished) are under-predicted by \$23{,}715 on average (29 houses), and three of the top five
+residuals are of this type; a feature such as age at sale, or an interaction of \texttt{SaleType = New}
+with quality, could help. Non-market sales are over-predicted (mean residual $-\$55{,}424$ for the 3
+family sales and $-\$16{,}708$ for the 22 abnormal ones), because their price depends on the situation of
+the sale and not on the house; such sales should be modelled separately or left out of the target
+population. The bias from converting back from the log scale is small compared with these: Duan's
+smearing factor, estimated on out-of-fold training residuals, is only 1.01--1.03 and changes the
+validation RMSE by less than \$400 (repository table \texttt{q3\_retransformation\_check}).
+
+\subsection{Q5(b): controlled robustness study}\label{sec:robust}
+
+Every candidate is fitted once on the training partition, and the same corrupted copies of the same
+4{,}000 validation rows are given to every model. In scenario A (main), Gaussian measurement noise is
+added to the nine numeric features with standard deviation equal to severity $\times$ the training
+standard deviation of the feature, for severities $0, 0.1, 0.25, 0.5$ and $1.0$, with five seeded draws
+each. In scenario B (additional), each input cell is set missing completely at random with rate 0, 10, 25
+or 50\,\%, and the pipelines' imputers handle the gaps.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{q5_robustness}
+\caption{Validation Macro-F1 vs.\ corruption severity (mean $\pm$ sd over 5 draws).}
+\label{fig:q5-rob}
+\end{figure}
+
+Under numeric noise the random forest is clearly the most robust: it keeps 95\,\% of its clean score at
+severity 0.5 and still scores $0.659$ at severity 1.0 (repository table \texttt{q5\_robustness\_wide}).
+Logistic regression is the most fragile (82\,\% at 0.5, $0.492$ at 1.0), because its decision is a linear
+function of the noisy standardised inputs and the noise passes straight into the score, whereas a forest
+averages many thresholds, each crossed by only part of the noise. Bernoulli NB loses most at the smallest
+severity ($0.677 \rightarrow 0.635$ at 0.1): with 500 quantile bins a small perturbation already moves a
+value into a different bin. Under missing inputs the ranking changes: gradient boosting and Bernoulli NB
+lose least up to 25\,\% missingness, while the random forest drops sharply at 50\,\% ($0.597$), because
+the median-imputed period features on which it relies most no longer separate the periods.
+
+\subsection{Q5(c): paired bootstrap confidence intervals}\label{sec:boot}
+
+The sampling unit is one client (one row). Each resample draws $n$ rows with replacement, and the same
+rows are scored for both models of a pair. $B = 5{,}000$ resamples give a 95\,\% percentile interval. The
+pairs were fixed before the result was seen: P1 compares the two best candidates by CV mean Macro-F1, and
+P2 the best ensemble with the best linear or probabilistic candidate. Both validation predictions
+($n = 4{,}000$) and out-of-fold training predictions ($n = 12{,}000$) are used.
+
+\begin{table}[H]
+\centering
+\caption{Paired bootstrap of the difference in Macro-F1 (A $-$ B).}\label{tab:q5-boot}
+\gentable{q5_paired_bootstrap}
+\end{table}
+
+The random forest is better than AdaBoost by $0.019$ on validation (95\,\% CI $[0.004, 0.033]$) and by
+$0.014$ on out-of-fold predictions ($[0.006, 0.022]$), and better than Bernoulli NB by $0.024$
+($[0.012, 0.036]$) and $0.018$ ($[0.011, 0.026]$). No interval contains 0.
+
+\paragraph{What the intervals permit and do not permit.} The intervals allow one conclusion: for these
+fitted models, and for clients drawn like the validation or training clients, the forest's Macro-F1
+advantage is unlikely to come only from which clients happened to be in the evaluation set. They do not
+include the variation that comes from the training set, the CV folds, the random seeds or the
+hyper-parameter search, because the models are kept fixed; an interval over refitted models would be
+wider. They also say nothing about future campaigns, because of the temporal drift in
+Section~\ref{sec:res-q1}. In addition, a statistically significant difference is not automatically an
+important one in practice: about 0.02 Macro-F1 means a few dozen more correctly handled clients out of
+4{,}000. The validation and out-of-fold results differ because they use different clients, and the
+out-of-fold predictions come from five different fold models; the out-of-fold interval is narrower because it has three times as many rows.
+
+\subsection{Limitations and threats to validity}\label{sec:limits}
+
+\paragraph{Failure modes that invalidate results although the code runs (Q1e).}
+\begin{enumerate}
+  \item \emph{Fitting anything on evaluation rows}, for example scaling, imputation, feature selection or
+        resampling before the split or outside the CV loop. Section~\ref{sec:leak} shows that this can
+        turn pure noise into a ROC-AUC of 0.80. Here it is prevented by putting every fitted step inside
+        a pipeline.
+  \item \emph{Post-outcome or target-based features} such as \texttt{duration}: the code runs and the
+        score goes up (ROC-AUC 0.79 $\rightarrow$ 0.94), but the model cannot be used when the decision
+        is made.
+  \item \emph{Ignoring how the rows depend on each other.} A random split of time-ordered data measures
+        how well the model fills gaps inside the period, not how well it predicts the future (ROC-AUC
+        0.785 vs.\ 0.565). Near-identical rows in different partitions cause the same problem on a
+        smaller scale.
+  \item \emph{Using the test set, or choosing the metric or the rule, after seeing results.} Any choice
+        made after looking at test data turns it into a validation set and makes the final result too
+        optimistic. Here the test partition is loaded only in the final cell, and the selection rule is
+        fixed before that.
+\end{enumerate}
+
+\paragraph{Threats to validity of this study.} The biggest threat is temporal drift. All classification
+results come from random splits within 2008--2010, the strongest features stand for the period, and the
+forward-chaining check suggests that performance on a future campaign would be much lower. The study also
+uses only one 60/20/20 split of a 20{,}000-row subsample. All classifiers decide at threshold 0.5, so models with and without class
+weights work at different effective operating points, and Q2(d) shows that tuning the threshold alone
+changes Macro-F1 by 0.05. Some optima are at the edge of their grid (Bernoulli NB with 500 bins; AdaBoost
+learning rate 0.05; gradient boosting with learning rate 0.01, 600 stages, depth 3). The grids were not
+extended after the test set had been used, so the boosting models may be slightly under-tuned. The
+robustness scenarios are simple: Gaussian noise is also added to integer counts (\texttt{campaign},
+\texttt{previous}), and random masking of \texttt{pdays} turns a contacted client into a ``never
+contacted'' one. The MCDA interpretability and complexity scores, the order of the criteria and the
+selection rule of Q5(d) were decided after the validation results were known, but before the test set was
+used (Section~\ref{sec:select}). For regression, the four very large houses are all in the training
+partition, so validation and test do not show how the model would do on such houses.
+
+% =====================================================================================================
+\section{Final model-selection rationale and test-set evaluation}
+% =====================================================================================================
+
+\subsection{Q5(d): multi-criteria selection}\label{sec:select}
+
+Each of the five criteria named in the task is mapped to a value in $[0, 1]$:
+\begin{itemize}
+  \item \emph{Predictive performance:} CV mean Macro-F1, scaled as the share of the best gain over the
+        majority-class dummy (0.470).
+  \item \emph{Robustness:} mean share of the clean validation Macro-F1 kept under numeric noise of
+        0.1--1.0 SD (scenario A), min--max scaled.
+  \item \emph{Interpretability:} ordinal 1--5 (5 = the whole model readable at once: linear coefficients
+        or a tree with at most 8 leaves; 4 = readable part by part: per-feature probability tables or a
+        tree with at most 32 leaves; 3 = an additive set of stumps; 2 = needs post-hoc explanation). The
+        frozen tree has 28 leaves and scores 4.
+  \item \emph{Training/inference cost:} single-core training plus inference time, min--max of
+        $\log_{10}$ time, lower is better.
+  \item \emph{Implementation complexity:} ordinal 1--3 (1 = one estimator in a standard pipeline;
+        2 = an ensemble or an extra training step; 3 = both).
+\end{itemize}
+
+The criteria are ordered by importance and weighted with rank-order-centroid weights (Barron \&
+Barrett, 1996), so that only the order needs to be justified: performance (0.457) $>$ robustness
+(0.257) $>$ interpretability (0.157) $>$ cost (0.090) $>$ complexity (0.040). Performance comes first
+because the purpose is to find subscribers, robustness second because Q1 showed that the inputs drift
+over time, and interpretability third because a bank must be able to explain whom it calls and why. Cost
+and complexity come last because every candidate trains in seconds and scores in batch.
+
+\begin{table}[H]
+\centering
+\caption{Multi-criteria selection table (raw measures, values in $[0,1]$ and weighted score).}
+\label{tab:q5-mcda}
+\gentable{q5_mcda_table}
+\end{table}
+
+\paragraph{Sensitivity analysis.} The random forest leads with 0.797, ahead of the decision tree (0.777)
+and Bernoulli NB (0.771), but the lead is not robust to the weights. Halving the performance weight, or
+multiplying the interpretability or cost weight by 1.5, makes the decision tree the winner, and halving
+the robustness weight makes Bernoulli NB the winner (repository table
+\texttt{q5\_mcda\_sensitivity\_oat}). Over 10{,}000 random weightings drawn around the chosen weights
+(Dirichlet, concentration $20w$), the forest wins 58.9\,\%, the decision tree 26.9\,\% and Bernoulli NB
+13.1\,\%; over uniformly random weightings the decision tree wins 50.4\,\% and the forest only 13.5\,\%
+(repository table \texttt{q5\_mcda\_sensitivity\_dirichlet}). The choice between the forest and the tree
+therefore depends on how much predictive performance is valued relative to interpretability.
+
+\paragraph{Selection rule (frozen before the test data were loaded).} The leader is selected if it wins
+at least two thirds of the random weightings around the chosen weights. Otherwise the two leaders are
+treated as tied: the one with the higher CV Macro-F1 is selected if the paired bootstrap on out-of-fold
+training predictions ($B = 5{,}000$) gives a 95\,\% interval that excludes 0, and the more interpretable
+one if not. The criterion order, the ordinal rubrics and this rule were settled after the validation
+results were known, but before the test partition was loaded; they are justified by the use case above,
+not by test results.
+
+The forest wins only 58.9\,\% $< 66.7$\,\% of the random weightings, so forest and tree are treated as
+tied. The out-of-fold paired bootstrap gives a forest advantage of $[0.018, 0.032]$ Macro-F1, which
+excludes 0, so the rule selects the \textbf{random forest} (repository table
+\texttt{q5\_selection\_rule}). The decision tree is the documented alternative if interpretability is
+valued more highly than about 0.02 Macro-F1.
+
+\subsection{Q5(e): one final evaluation on the untouched test set}\label{sec:test}
+
+The candidates, their hyper-parameters, the threshold 0.5 and the selection rule were written to
+\texttt{artifacts/q5\_frozen.json} before the test partition was loaded. The models evaluated on test are
+exactly the ones fitted on the training partition (no refit on training plus validation data), and the
+test cell was executed once.
+
+\begin{table}[H]
+\centering
+\caption{Final test metrics of all frozen candidates (4{,}000 test clients; 95\,\% bootstrap interval
+for Macro-F1, 2{,}000 resamples). The last column repeats the validation Macro-F1.}
+\label{tab:q5-test}
+\gentable{q5_test_metrics}
+\end{table}
+
+The selected random forest reaches a test Macro-F1 of $0.720$ ($[0.699, 0.741]$), accuracy $0.880$,
+ROC-AUC $0.795$ and PR-AUC $0.463$. It finds 55.3\,\% of the subscribers with a precision of 47.1\,\% and
+correctly rejects 92.1\,\% of the non-subscribers. It is also the best candidate on test Macro-F1, and the
+test order of the top candidates (forest, AdaBoost, Bernoulli NB) is the same as in CV. All test scores
+are slightly higher than the validation scores (forest $0.700 \rightarrow 0.720$), but this is within the
+normal sampling variation of 4{,}000 rows (the intervals are about $\pm 0.02$ wide). Gradient boosting has
+the highest test ROC-AUC ($0.804$), which confirms that its weaker Macro-F1 comes from the fixed 0.5
+threshold and not from poor ranking. These numbers are the final estimate and were not used to change any
+choice.
+
+\subsection{Q3 final test evaluation}\label{sec:test-q3}
+
+\begin{table}[H]
+\centering
+\caption{Ames: one-time test evaluation of the frozen regression models.}\label{tab:q3-test}
+\gentable{q3_test_metrics}
+\end{table}
+
+The selected random forest reaches a test MAE of \$15{,}422, RMSE \$24{,}140 and $R^2 = 0.897$. On this
+test partition the three linear models are slightly better: OLS has the highest $R^2$ ($0.918$), Ridge
+the lowest RMSLE ($0.113$), and Lasso also has a lower RMSE than the forest (\$23{,}336). These
+differences are small compared with the spread across the CV folds, and the selection was not changed
+after the test results were seen. The Ames test partition was used only once, at the end of Q3.
+
+% =====================================================================================================
+\section{LLM usage disclosure}
+% =====================================================================================================
+
+\paragraph{Tool.} Claude (Anthropic), used through Claude Code (command line and desktop app). The model
+in the final stage was Claude Opus 5.5. No other LLM was used, and none of the models in this study uses
+an LLM.
+
+\paragraph{What it was used for.}
+\begin{itemize}
+  \item \emph{Coding:} writing and improving the Python code in \texttt{src/} and in the notebooks
+        (data loading, splits, preprocessing pipelines, grid searches, robustness tests, bootstrap,
+        plots), the script \texttt{src/report\_tables.py} that turns the saved \texttt{.csv} files into
+        report tables, and \texttt{run\_all.sh}.
+  \item \emph{Debugging:} understanding and fixing errors and warnings, and checking the code for
+        leakage (every fitted step inside the pipeline, test set used only once).
+  \item \emph{Setup:} the Python~3.12 environment, \texttt{requirements.txt}, running the notebooks from
+        the command line and compiling the \LaTeX{} report.
+  \item \emph{Report:} writing a first draft of the text from the tables and figures of the notebooks,
+        choosing which of them to include, and checking every number in the text against the saved
+        tables (wrong numbers were fixed in the text).
+\end{itemize}
+
+\paragraph{Typical prompts.} ``Implement the Q1 split and a leakage-safe \texttt{ColumnTransformer}'',
+``This cell raises \ldots, fix it'', ``Write the report in \LaTeX{} from the tables and figures, with
+only the items the assignment asks for'', ``Check whether every number in the report matches the
+tables''.
+
+\paragraph{Responsibility.} The author checked the code, the results and the text and is responsible for
+all of them. Every result in the report comes from running the code in the repository; no number was
+typed in by hand. Only Tables~\ref{tab:map}, \ref{tab:prep} and~\ref{tab:q34-grid} were written by hand,
+and they describe the design (report layout, preprocessing, search spaces), not results.
+
+% =====================================================================================================
+\section{References and reproducibility appendix}
+% =====================================================================================================
+
+\begingroup
+\renewcommand{\section}[2]{}%
+\begin{thebibliography}{99}\small
+\bibitem{moro} S.~Moro, P.~Cortez, P.~Rita. A data-driven approach to predict the success of bank
+  telemarketing. \emph{Decision Support Systems} 62:22--31, 2014. Data: UCI Machine Learning Repository,
+  \url{https://archive.ics.uci.edu/dataset/222/bank+marketing} (CC BY 4.0).
+\bibitem{decock} D.~De Cock. Ames, Iowa: Alternative to the Boston housing data as an end of semester
+  regression project. \emph{Journal of Statistics Education} 19(3), 2011. Data: OpenML id 42165.
+\bibitem{sklearn} F.~Pedregosa et al. Scikit-learn: Machine learning in Python. \emph{JMLR}
+  12:2825--2830, 2011.
+\bibitem{imblearn} G.~Lema\^{\i}tre, F.~Nogueira, C.~K.~Aridas. Imbalanced-learn: A Python toolbox to
+  tackle the curse of imbalanced datasets in machine learning. \emph{JMLR} 18(17):1--5, 2017.
+\bibitem{breiman} L.~Breiman. Random forests. \emph{Machine Learning} 45:5--32, 2001.
+\bibitem{adaboost} Y.~Freund, R.~E.~Schapire. A decision-theoretic generalization of on-line learning
+  and an application to boosting. \emph{J.\ Computer and System Sciences} 55(1):119--139, 1997.
+\bibitem{friedman} J.~H.~Friedman. Greedy function approximation: A gradient boosting machine.
+  \emph{Annals of Statistics} 29(5):1189--1232, 2001.
+\bibitem{esl} T.~Hastie, R.~Tibshirani, J.~Friedman. \emph{The Elements of Statistical Learning},
+  2nd ed., Springer, 2009.
+\bibitem{efron} B.~Efron, R.~J.~Tibshirani. \emph{An Introduction to the Bootstrap}. Chapman \& Hall,
+  1993.
+\bibitem{strobl} C.~Strobl, A.-L.~Boulesteix, A.~Zeileis, T.~Hothorn. Bias in random forest variable
+  importance measures. \emph{BMC Bioinformatics} 8:25, 2007.
+\bibitem{duan} N.~Duan. Smearing estimate: A nonparametric retransformation method. \emph{JASA}
+  78(383):605--610, 1983.
+\bibitem{bergsma} W.~Bergsma. A bias-correction for Cram\'er's $V$ and Tschuprow's $T$. \emph{Journal
+  of the Korean Statistical Society} 42(3):323--328, 2013.
+\bibitem{barron} F.~H.~Barron, B.~E.~Barrett. Decision quality using ranked attribute weights.
+  \emph{Management Science} 42(11):1515--1523, 1996.
+\end{thebibliography}
+\endgroup
+
+\subsection*{Reproducibility appendix}
+
+\paragraph{Repository.} \repo
+
+\paragraph{Commands.} With Python 3.12, from the repository root:
+\begin{verbatim}
+uv venv --python 3.12 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+./run_all.sh
+\end{verbatim}
+or \texttt{python3.12 -m venv .venv \&\& .venv/bin/pip install -r requirements.txt}. The script executes
+\texttt{notebooks/01\ldots05} in order (Q1 creates the split used by Q2, Q4 and Q5), rewrites
+\texttt{report/tables/}, \texttt{report/figures/} and \texttt{artifacts/}, typesets the report tables
+(\texttt{python -m src.report\_tables}) and compiles this report with \texttt{tectonic} or
+\texttt{latexmk} if available. The datasets are included in \texttt{data/raw/} and are downloaded
+automatically if missing.
+
+\paragraph{Configuration.}
+\begin{itemize}
+  \item \texttt{src/config.py}: \texttt{SEED = 42}, \texttt{BANK\_SUBSAMPLE\_N = 20000}, split fractions
+        0.6/0.2/0.2, \texttt{CV\_FOLDS = 5}.
+  \item \texttt{data/splits/bank\_splits.json}, \texttt{data/splits/ames\_splits.json}: row ids of every
+        partition.
+  \item \texttt{artifacts/q2\_best\_params.json}, \texttt{q3\_final\_params.json},
+        \texttt{q4\_best\_params.json}: tuned hyper-parameters passed between notebooks;
+        \texttt{artifacts/q5\_frozen.json}: frozen Q5 candidates, weights, scores and selection rule.
+  \item \texttt{requirements.txt}: pinned versions (numpy 2.2.6, pandas 2.3.3, scikit-learn 1.7.2,
+        scipy 1.16.3, matplotlib 3.10.7, seaborn 0.13.2, imbalanced-learn 0.14.0, jupyter 1.1.1).
+\end{itemize}
+
+\sloppy\paragraph{Code layout.} \texttt{src/data.py} (download and row-wise cleaning, nothing fitted),
+\texttt{src/splits.py} (fixed partitions), \texttt{src/preprocessing.py} (leakage-safe
+\texttt{ColumnTransformer} factories), \texttt{src/models.py} (model pipelines shared by Q2, Q4, Q5),
+\texttt{src/stats.py} (bootstrap), \texttt{src/utils.py} (saving tables and figures, environment
+summary), \texttt{src/report\_tables.py} (typesets the report tables from the \texttt{.csv} files). Every
+table in this report is \texttt{report/tables/<name>.tex}, written from \texttt{report/tables/<name>.csv}
+(raw values), and every figure is \texttt{report/figures/<name>.pdf}. Tables and figures referred to as
+``repository table/figure'' are saved there but not printed in this report.
+
+\end{document}
