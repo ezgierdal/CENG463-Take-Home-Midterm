@@ -60,7 +60,7 @@ ROC-AUC of $0.565$, against $0.785$ for random splits.
 
 The goal of the study is a result that can be trusted rather than the highest possible test score:
 a correct data pipeline, a fixed evaluation protocol, design choices made before the test data are
-seen, and conclusions that follow from measured evidence. The research questions follow the five exam
+seen, and conclusions that follow from measured evidence. The study is organised around five research
 questions.
 
 \begin{enumerate}[label=\textbf{RQ\arabic*}]
@@ -87,11 +87,11 @@ features remain.
 1{,}460 residential sales in Ames, Iowa (2006--2010) with 79 predictors (35 numeric, 44 categorical)
 and the target \texttt{SalePrice} in US dollars.
 
-Table~\ref{tab:map} shows where each sub-question is answered.
+Table~\ref{tab:map} shows where each part of the study is reported.
 
 \begin{table}[H]
 \centering\small
-\caption{Location of each sub-question in the report and the notebooks.}\label{tab:map}
+\caption{Location of each part of the study in the report and the notebooks.}\label{tab:map}
 \begin{adjustbox}{max width=\linewidth}
 \begin{tabular}{lll}
 \toprule
@@ -122,7 +122,7 @@ Q5 (d), (e) selection, test & \ref{sec:select}, \ref{sec:test} & \texttt{05\_rob
 The audit is descriptive and uses the full file (41{,}188 rows); none of its statistics is used to fit
 a model. Before the split only row-wise recoding is applied: \texttt{'unknown'} in categorical columns
 and the sentinel \texttt{pdays = 999} (``not contacted before'') become missing values, and \texttt{y}
-becomes 0/1. Table~\ref{tab:audit-columns} is the column-level audit table required by Q1(e).
+becomes 0/1. Table~\ref{tab:audit-columns} gives the column-level audit.
 
 \begin{table}[H]
 \centering
@@ -296,15 +296,15 @@ split (seed 42). The resulting partitions contain 12{,}000 training rows (1{,}35
 of 11.3\,\%. The row ids are saved in \texttt{data/splits/bank\_splits.json} and read by every later
 notebook. The subsample is used so that the largest grid searches (up to 288 configurations $\times$ 5
 folds) run in minutes on a laptop. It is drawn once and is the same for Q1, Q2, Q4 and Q5, and no
-required comparison is skipped.
+comparison is skipped.
 
 Hyper-parameters are tuned with 5-fold CV inside the training partition. In this way every training row
 is used for both fitting and validation, and the spread across folds is visible. The validation
 partition is kept for steps that need labels but must not affect tuning: comparing models, error
 analysis, robustness and permutation importance. The test partition is not touched until Q5(e). For Ames
 the same 60/20/20 scheme gives 876/292/292 rows, stratified on price deciles so that each partition
-covers the whole price range. Figure~\ref{fig:protocol} is the experimental-protocol diagram required by
-Q1(e).
+covers the whole price range. Figure~\ref{fig:protocol} summarises the experimental
+protocol.
 
 \begin{figure}[H]
 \centering
@@ -980,7 +980,7 @@ partition, so validation and test do not show how the model would do on such hou
 
 \subsection{Q5(d): multi-criteria selection}\label{sec:select}
 
-Each of the five criteria named in the task is mapped to a value in $[0, 1]$:
+Each of the five criteria is mapped to a value in $[0, 1]$:
 \begin{itemize}
   \item \emph{Predictive performance:} CV mean Macro-F1, scaled as the share of the best gain over the
         majority-class dummy (0.470).

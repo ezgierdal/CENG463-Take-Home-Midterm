@@ -61,6 +61,11 @@ executes the notebooks in order (Q1 creates the fixed split used by the later qu
 or `latexmk` if one is installed. The report can also be compiled on Overleaf by uploading the
 `report/` folder.
 
+A full run takes about 10 minutes on a 12-core laptop. All results are deterministic (fixed seed) except
+measured run times. Because the cost criterion of the Q5(d) multi-criteria table uses measured times, its
+weighted scores and weight-sensitivity shares can differ slightly between runs; the ranking and the
+selected model do not change.
+
 ## Protocol (summary)
 
 * Global seed `SEED = 42` (`src/config.py`); exact partition sizes are in `report/tables/*split_sizes*`.
